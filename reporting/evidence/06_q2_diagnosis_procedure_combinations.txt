@@ -1,0 +1,102 @@
+DE04 Q2 REPORTING-LAYER EVIDENCE
+Query: Diagnosis/procedure co-occurrence
+Database: healthtech_reporting
+Execution: Reporting bridge-table analysis
+Interpretation: Co-occurrence only; not causation or clinical appropriateness.
+Q2.1 COVERAGE: ENCOUNTERS WITH BOTH DIAGNOSES AND PROCEDURES
+ encounters_with_diagnoses | encounters_with_procedures | encounters_with_both 
+---------------------------+----------------------------+----------------------
+                    135882 |                      84536 |                84536
+(1 row)
+
+Q2.2 ALL-DIAGNOSIS CO-OCCURRENCE RECONCILIATION
+ distinct_encounter_diagnosis_procedure_pairs | encounters_represented | distinct_diagnosis_codes | distinct_procedure_codes 
+----------------------------------------------+------------------------+--------------------------+--------------------------
+                                       235126 |                  84536 |                       37 |                       15
+(1 row)
+
+Q2.3 TOP 50 ALL-DIAGNOSIS CO-OCCURRENCE PAIRS
+ diagnosis_code | procedure_code | encounters 
+----------------+----------------+------------
+ C50.911        | 96413          |       1568
+ I10            | 99213          |        863
+ N39.0          | 99213          |        840
+ O80            | 90837          |        838
+ I10            | 90471          |        835
+ A09            | 96413          |        818
+ I10            | 90837          |        810
+ I10            | 27130          |        809
+ O80            | 85025          |        802
+ I10            | 36415          |        801
+ I10            | 59400          |        800
+ I10            | 71046          |        796
+ A09            | 27130          |        794
+ A09            | 36415          |        794
+ A09            | 90837          |        793
+ A09            | 71046          |        792
+ I10            | 85025          |        792
+ O80            | 31500          |        789
+ A09            | 44970          |        787
+ A09            | 93000          |        787
+ I10            | 44970          |        787
+ I10            | 99285          |        787
+ I50.9          | 27130          |        786
+ O80            | 99285          |        785
+ I10            | 50590          |        783
+ A09            | 85025          |        781
+ E78.5          | 99213          |        781
+ Z38.00         | 36415          |        780
+ B50.9          | 59400          |        777
+ I10            | 93000          |        777
+ I10            | 96413          |        777
+ O80            | 36415          |        777
+ A09            | 90471          |        776
+ A09            | 80053          |        775
+ O80            | 59400          |        773
+ F32.9          | 71046          |        771
+ N18.3          | 59400          |        771
+ A09            | 99285          |        768
+ K35.80         | 71046          |        768
+ N18.3          | 27130          |        767
+ J44.9          | 99213          |        766
+ E11.9          | 50590          |        764
+ I50.9          | 90837          |        764
+ N39.0          | 44970          |        764
+ O80            | 96413          |        764
+ J18.9          | 90837          |        763
+ Z38.00         | 85025          |        763
+ I63.9          | 80053          |        762
+ O80            | 99213          |        762
+ E11.9          | 99213          |        761
+(50 rows)
+
+Q2.4 PRIMARY-DIAGNOSIS CO-OCCURRENCE RECONCILIATION
+ distinct_primary_diagnosis_procedure_pairs | encounters_represented | distinct_primary_diagnosis_codes | distinct_procedure_codes 
+--------------------------------------------+------------------------+----------------------------------+--------------------------
+                                     126712 |                  84536 |                               37 |                       15
+(1 row)
+
+Q2.5 TOP 20 PRIMARY-DIAGNOSIS CO-OCCURRENCE PAIRS
+ diagnosis_code | procedure_code | encounters 
+----------------+----------------+------------
+ C50.911        | 96413          |       1267
+ I10            | 99213          |        460
+ I10            | 90471          |        458
+ I10            | 99285          |        455
+ O80            | 85025          |        451
+ O80            | 90837          |        450
+ I10            | 85025          |        447
+ A09            | 36415          |        445
+ A09            | 93000          |        443
+ I10            | 36415          |        440
+ N39.0          | 99213          |        440
+ I10            | 90837          |        438
+ A09            | 96413          |        436
+ B50.9          | 59400          |        436
+ E78.5          | 99213          |        435
+ I10            | 27130          |        433
+ I10            | 71046          |        431
+ O80            | 96413          |        431
+ B50.9          | 27130          |        429
+ E11.9          | 31500          |        428
+(20 rows)

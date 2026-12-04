@@ -1,0 +1,70 @@
+DE04 - Q3 30-DAY READMISSIONS PERFORMANCE BENCHMARK
+===================================================
+
+Workload
+--------
+Compared the complete Q3 readmission pipeline against clinical_source and healthtech_reporting.
+Both sides build eligible index encounters, build inpatient admissions, create the patient/date lookup index,
+analyze the temporary tables, classify readmissions with EXISTS, analyze the classified table,
+and produce specialty, overall, and eligibility summaries.
+
+Business logic
+--------------
+Inpatient index encounters require a non-null patient ID, admission date and discharge date.
+Discharge must be on or after admission.
+A readmission is a subsequent inpatient admission for the same source patient, strictly after discharge
+and no later than 30 days after discharge.
+The reporting benchmark matches on source_patient_id, not the shared unknown patient surrogate.
+
+Result reconciliation
+---------------------
+Total inpatient encounters: 29,470 on both sides.
+Eligible index encounters: 28,979 on both sides.
+Excluded inpatient encounters: 491 on both sides.
+Readmitted index encounters: 2,287 on both sides.
+Readmission rate: 7.89% on both sides.
+All 12 specialty-level counts and rates matched.
+
+Individual measured runs (milliseconds)
+----------------------------------------
+Run 1 Reporting: 400.836 ms
+Run 1 Source: 379.054 ms
+Run 2 Reporting: 361.375 ms
+Run 2 Source: 349.672 ms
+Run 3 Reporting: 431.724 ms
+Run 3 Source: 375.567 ms
+Run 4 Reporting: 736.064 ms
+Run 4 Source: 419.178 ms
+Run 5 Reporting: 415.833 ms
+Run 5 Source: 426.578 ms
+
+Median component timings (milliseconds)
+---------------------------------------
+Source: eligible build=48.652; admissions build=38.118; index=22.068; classification=96.313; specialty=14.818; overall=5.479; eligibility summary=46.686; total pipeline=379.054
+Reporting: eligible build=60.261; admissions build=45.243; index=22.539; classification=91.574; specialty=17.676; overall=4.202; eligibility summary=57.799; total pipeline=415.833
+
+Primary comparison
+------------------
+Source median pipeline time: 379.054 ms
+Reporting median pipeline time: 415.833 ms
+Reporting difference: 36.779 ms slower
+Reporting regression relative to source: 9.70%
+
+Interpretation
+--------------
+The reporting pipeline was 9.70% slower by median total SQL statement time.
+Reporting classification itself was faster, but the preparation and dimensional lookup overhead
+outweighed that saving in this end-to-end workload.
+The result is a performance regression, not a readmission-result discrepancy.
+
+Environment and limitations
+----------------------------
+PostgreSQL 16; one CPU; 1 GiB container memory; shared_buffers=128MB; work_mem=4MB.
+Five measured runs per side, alternating execution order, after one warm-up per side.
+Total pipeline time is the sum of timed SQL statements, including temporary-table cleanup,
+preparation, index creation, ANALYZE operations, classification and result summaries.
+Connection startup and client-side overhead are excluded.
+These are repeated warm-cache measurements, not independent cold-cache measurements.
+Run-to-run variability was observed, including a slower reporting run 4.
+This benchmark covers the Q3 pipeline on the supplied dataset; it does not establish concurrency
+or 3x-scale performance.

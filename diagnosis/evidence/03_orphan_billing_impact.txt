@@ -1,0 +1,13 @@
+Timing is on.
+ orphan_billing_records | distinct_missing_encounter_ids | total_orphan_charges | total_orphan_payments | records_missing_charge | records_missing_payment 
+------------------------+--------------------------------+----------------------+-----------------------+------------------------+-------------------------
+                    311 |                            309 |            636177.56 |                  0.00 |                      0 |                       0
+(1 row)
+
+Time: 76.381 ms
+ payment_status | billing_records | total_charges | total_payments 
+----------------+-----------------+---------------+----------------
+ outstanding    |             311 |     636177.56 |           0.00
+(1 row)
+
+Time: 102.207 ms

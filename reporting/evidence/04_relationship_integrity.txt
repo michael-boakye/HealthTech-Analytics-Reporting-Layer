@@ -1,0 +1,25 @@
+DE04 - REPORTING RELATIONSHIP INTEGRITY
+Database: healthtech_reporting
+Executed: 2026-12-02 17:41:34
+Script: reporting\sql\04_relationship_integrity.sql
+Expected: 15 checks, each with zero violations.
+
+             check_name              | violations 
+-------------------------------------+------------
+ Billing: billed date dimension      |          0
+ Billing: orphan flag consistency    |          0
+ Billing: specialty dimension        |          0
+ Diagnosis bridge: encounter         |          0
+ Encounter: admission date dimension |          0
+ Encounter: department dimension     |          0
+ Encounter: discharge date dimension |          0
+ Encounter: patient dimension        |          0
+ Encounter: provider dimension       |          0
+ Encounter: specialty dimension      |          0
+ Encounter: visit type dimension     |          0
+ Procedure bridge: encounter         |          0
+ Procedure bridge: provider          |          0
+ Provider history: department        |          0
+ Provider history: provider          |          0
+(15 rows)
+

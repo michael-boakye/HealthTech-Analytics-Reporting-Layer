@@ -1,0 +1,38 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Generated and scaled datasets
+M04_Resources/data_scaled/
+generated_data/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Database backups and dumps
+backups/
+*.dump
+*.backup
+*.bak
+*.sql.gz
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Supplementary, non-rubric video guides
+bundle/

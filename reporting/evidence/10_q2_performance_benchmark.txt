@@ -1,0 +1,64 @@
+DE04 - Q2 PERFORMANCE BENCHMARK
+================================
+
+Workload
+--------
+Question: Common diagnosis and procedure combinations.
+Compared workload: Top 50 all-diagnosis co-occurrence pairs.
+Source: clinical_source.clinical.diagnoses joined to clinical.procedures.
+Reporting: healthtech_reporting.reporting.bridge_encounter_diagnosis joined to bridge_encounter_procedure.
+Grain: distinct encounter, diagnosis code and procedure code.
+Both queries exclude null diagnosis and procedure codes.
+Method: EXPLAIN (ANALYZE, BUFFERS, SUMMARY ON).
+Execution sequence: one warm-up per database, followed by five alternating measured runs.
+Environment: PostgreSQL 16, one CPU, 1 GiB container memory, shared_buffers=128MB, work_mem=4MB.
+
+Measured execution times
+------------------------
+Run,Source (ms),Reporting (ms)
+1,508.011,443.523
+2,518.172,437.195
+3,506.504,440.080
+4,547.130,521.933
+5,549.638,484.489
+
+Median comparison
+-----------------
+Source median: 518.172 ms.
+Reporting median: 443.523 ms.
+Absolute difference: reporting is 74.649 ms faster.
+Relative difference: reporting is 14.41% faster than source, using source median as denominator.
+
+Result equivalence
+------------------
+Joined rows before distinct-pair elimination: 237018 on both sides.
+Distinct encounter-diagnosis-procedure pairs: 235126 on both sides.
+Grouped diagnosis-procedure combinations before top-50 limit: 555 on both sides.
+Both queries returned the top 50 combinations.
+The result reconciles with the validated Q2 reporting analysis.
+
+Execution-plan observations
+---------------------------
+Source used sequential scans on diagnoses and procedures, followed by a hash join.
+Source used hash aggregation for distinct encounter-code pairs.
+Source distinct-pair hash aggregation used 5 batches and reported 7152 kB disk usage.
+Source plan reported 603 temporary blocks read and 1336 written.
+Reporting used encounter-key index scans, a merge join, incremental sort and Unique.
+Reporting plan reported no temporary disk spill.
+Reporting plan reported 11130 shared buffer hits; source reported 4326 shared buffer hits.
+Buffer counts are plan observations, not direct measures of total physical I/O or resource cost.
+
+Interpretation and limitations
+-------------------------------
+The reporting layer was faster for this Q2 top-50 workload in the measured runs.
+The indexed encounter-key access path and absence of a reported temporary spill are consistent with the observed improvement.
+Run 4 and run 5 timings varied, indicating some execution-time variability.
+The benchmark ran on the current dataset and shared constrained PostgreSQL environment.
+The runs were warmed/alternating measurements, not independent cold-cache tests.
+This result does not establish that all reporting workloads are faster.
+Q1 benchmark showed a 5.74% reporting regression; Q2 improvement must be considered alongside other questions.
+No production workload, concurrency, or 3x scale-up conclusion is established by this benchmark.
+
+Conclusion
+----------
+Q2 benchmark completed successfully. The reporting layer median was 14.41% faster for the tested top-50 diagnosis-procedure combination query, with matching result cardinality.

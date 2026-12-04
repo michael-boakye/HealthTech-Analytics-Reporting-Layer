@@ -1,0 +1,69 @@
+Timing is on.
+ table_name  | row_count 
+-------------+-----------
+ billing     |    136612
+ departments |        33
+ diagnoses   |    255612
+ encounters  |    138688
+ patients    |     40520
+ procedures  |    126377
+ providers   |       318
+ specialties |        12
+(8 rows)
+
+Time: 54.555 ms
+ table_name  | ordinal_position |      column_name      | data_type | is_nullable 
+-------------+------------------+-----------------------+-----------+-------------
+ billing     |                1 | billing_id            | integer   | NO
+ billing     |                2 | encounter_id          | integer   | YES
+ billing     |                3 | charge_amount         | numeric   | YES
+ billing     |                4 | payer_type            | text      | YES
+ billing     |                5 | billed_at             | date      | YES
+ billing     |                6 | paid_amount           | numeric   | YES
+ billing     |                7 | payment_status        | text      | YES
+ departments |                1 | department_id         | integer   | NO
+ departments |                2 | department_name       | text      | YES
+ departments |                3 | hospital_id           | integer   | YES
+ departments |                4 | hospital_name         | text      | YES
+ diagnoses   |                1 | diagnosis_id          | integer   | NO
+ diagnoses   |                2 | encounter_id          | integer   | YES
+ diagnoses   |                3 | icd10_code            | text      | YES
+ diagnoses   |                4 | icd10_description     | text      | YES
+ diagnoses   |                5 | is_primary            | boolean   | YES
+ diagnoses   |                6 | diagnosed_at          | date      | YES
+ encounters  |                1 | encounter_id          | integer   | NO
+ encounters  |                2 | patient_id            | integer   | YES
+ encounters  |                3 | provider_id           | integer   | YES
+ encounters  |                4 | department_id         | integer   | YES
+ encounters  |                5 | visit_type            | text      | YES
+ encounters  |                6 | admission_date        | date      | YES
+ encounters  |                7 | discharge_date        | date      | YES
+ encounters  |                8 | admission_source      | text      | YES
+ encounters  |                9 | discharge_disposition | text      | YES
+ encounters  |               10 | specialty_id          | integer   | YES
+ patients    |                1 | patient_id            | integer   | NO
+ patients    |                2 | first_name            | text      | YES
+ patients    |                3 | last_name             | text      | YES
+ patients    |                4 | date_of_birth         | date      | YES
+ patients    |                5 | sex                   | text      | YES
+ patients    |                6 | city                  | text      | YES
+ patients    |                7 | region                | text      | YES
+ patients    |                8 | registered_at         | date      | YES
+ procedures  |                1 | procedure_id          | integer   | NO
+ procedures  |                2 | encounter_id          | integer   | YES
+ procedures  |                3 | cpt_code              | text      | YES
+ procedures  |                4 | cpt_description       | text      | YES
+ procedures  |                5 | performed_at          | date      | YES
+ procedures  |                6 | provider_id           | integer   | YES
+ providers   |                1 | provider_id           | integer   | NO
+ providers   |                2 | full_name             | text      | YES
+ providers   |                3 | specialty_id          | integer   | YES
+ providers   |                4 | department_id         | integer   | YES
+ providers   |                5 | npi                   | text      | YES
+ providers   |                6 | active                | boolean   | YES
+ providers   |                7 | hired_at              | date      | YES
+ specialties |                1 | specialty_id          | integer   | NO
+ specialties |                2 | specialty_name        | text      | YES
+(50 rows)
+
+Time: 10.481 ms

@@ -1,0 +1,68 @@
+Timing is on.
+Pager usage is off.
+
+Q2 VALIDATION - CODE DESCRIPTIONS AND PRIMARY DIAGNOSES
+
+TOP 20 PAIRS WITH THEIR SOURCE DESCRIPTIONS
+ icd10_code |                       icd10_description                       | cpt_code |                            cpt_description                            | encounter_count 
+------------+---------------------------------------------------------------+----------+-----------------------------------------------------------------------+-----------------
+ C50.911    | Malignant neoplasm of unspecified site of right female breast | 96413    | Chemotherapy administration, intravenous infusion                     |            1568
+ I10        | Essential (primary) hypertension                              | 99213    | Office/outpatient visit, established patient, low complexity          |             863
+ N39.0      | Urinary tract infection, site not specified                   | 99213    | Office/outpatient visit, established patient, low complexity          |             840
+ O80        | Encounter for full-term uncomplicated delivery                | 90837    | Psychotherapy, 60 minutes                                             |             838
+ I10        | Essential (primary) hypertension                              | 90471    | Immunisation administration                                           |             835
+ A09        | Infectious gastroenteritis and colitis                        | 96413    | Chemotherapy administration, intravenous infusion                     |             818
+ I10        | Essential (primary) hypertension                              | 90837    | Psychotherapy, 60 minutes                                             |             810
+ I10        | Essential (primary) hypertension                              | 27130    | Total hip arthroplasty                                                |             809
+ O80        | Encounter for full-term uncomplicated delivery                | 85025    | Complete blood count with differential                                |             802
+ I10        | Essential (primary) hypertension                              | 36415    | Collection of venous blood by venipuncture                            |             801
+ I10        | Essential (primary) hypertension                              | 59400    | Routine obstetric care including antepartum care and vaginal delivery |             800
+ I10        | Essential (primary) hypertension                              | 71046    | Radiologic examination, chest, 2 views                                |             796
+ A09        | Infectious gastroenteritis and colitis                        | 27130    | Total hip arthroplasty                                                |             794
+ A09        | Infectious gastroenteritis and colitis                        | 36415    | Collection of venous blood by venipuncture                            |             794
+ A09        | Infectious gastroenteritis and colitis                        | 90837    | Psychotherapy, 60 minutes                                             |             793
+ A09        | Infectious gastroenteritis and colitis                        | 71046    | Radiologic examination, chest, 2 views                                |             792
+ I10        | Essential (primary) hypertension                              | 85025    | Complete blood count with differential                                |             792
+ O80        | Encounter for full-term uncomplicated delivery                | 31500    | Intubation, endotracheal, emergency procedure                         |             789
+ A09        | Infectious gastroenteritis and colitis                        | 44970    | Laparoscopic appendectomy                                             |             787
+ A09        | Infectious gastroenteritis and colitis                        | 93000    | Electrocardiogram, routine, with interpretation                       |             787
+(20 rows)
+
+Time: 922.344 ms
+
+PRIMARY DIAGNOSIS COVERAGE
+ diagnosis_rows | primary_diagnosis_rows | non_primary_diagnosis_rows | unknown_primary_flag_rows 
+----------------+------------------------+----------------------------+---------------------------
+         255612 |                 137399 |                     118213 |                         0
+(1 row)
+
+Time: 58.398 ms
+
+TOP 20 PAIRS USING PRIMARY DIAGNOSES ONLY
+ icd10_code | cpt_code | encounter_count 
+------------+----------+-----------------
+ C50.911    | 96413    |            1267
+ I10        | 99213    |             460
+ I10        | 90471    |             458
+ I10        | 99285    |             455
+ O80        | 85025    |             451
+ O80        | 90837    |             450
+ I10        | 85025    |             447
+ A09        | 36415    |             445
+ A09        | 93000    |             443
+ I10        | 36415    |             440
+ N39.0      | 99213    |             440
+ I10        | 90837    |             438
+ A09        | 96413    |             436
+ B50.9      | 59400    |             436
+ E78.5      | 99213    |             435
+ I10        | 27130    |             433
+ I10        | 71046    |             431
+ O80        | 96413    |             431
+ B50.9      | 27130    |             429
+ E11.9      | 31500    |             428
+(20 rows)
+
+Time: 562.481 ms
+
+END OF Q2 VALIDATION

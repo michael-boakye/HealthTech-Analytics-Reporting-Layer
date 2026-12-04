@@ -1,0 +1,56 @@
+Timing is on.
+ valid_provider_links | matching_specialties | conflicting_specialties | missing_encounter_specialty | missing_provider_specialty 
+----------------------+----------------------+-------------------------+-----------------------------+----------------------------
+               138448 |               137051 |                    1397 |                           0 |                          0
+(1 row)
+
+Time: 28.098 ms
+    encounter_specialty     | provider_specialty | conflicting_encounters 
+----------------------------+--------------------+------------------------
+ Neurology                  | Oncology           |                     21
+ Obstetrics and Gynaecology | Orthopaedics       |                     20
+ Oncology                   | General Medicine   |                     20
+ Psychiatry                 | Oncology           |                     19
+ Cardiology                 | Paediatrics        |                     19
+ Psychiatry                 | General Medicine   |                     19
+ Orthopaedics               | Paediatrics        |                     17
+ Obstetrics and Gynaecology | Paediatrics        |                     17
+ Emergency Medicine         | Paediatrics        |                     17
+ Obstetrics and Gynaecology | General Medicine   |                     17
+ Paediatrics                | Pulmonology        |                     17
+ General Medicine           | Pulmonology        |                     16
+ General Medicine           | Emergency Medicine |                     16
+ Orthopaedics               | Cardiology         |                     15
+ Oncology                   | Paediatrics        |                     15
+(15 rows)
+
+Time: 24.407 ms
+ reporting_month | total_encounters | encounters_with_department | encounters_without_department | department_coverage_percent 
+-----------------+------------------+----------------------------+-------------------------------+-----------------------------
+ 2024-09-01      |             5523 |                          0 |                          5523 |                        0.00
+ 2024-10-01      |             5833 |                          0 |                          5833 |                        0.00
+ 2024-11-01      |             5624 |                          0 |                          5624 |                        0.00
+ 2024-12-01      |             5995 |                          0 |                          5995 |                        0.00
+ 2025-01-01      |             5930 |                          0 |                          5930 |                        0.00
+ 2025-02-01      |             5318 |                          0 |                          5318 |                        0.00
+ 2025-03-01      |             5837 |                          0 |                          5837 |                        0.00
+ 2025-04-01      |             5809 |                          0 |                          5809 |                        0.00
+ 2025-05-01      |             5847 |                          0 |                          5847 |                        0.00
+ 2025-06-01      |             5718 |                          0 |                          5718 |                        0.00
+ 2025-07-01      |             5842 |                       5842 |                             0 |                      100.00
+ 2025-08-01      |             5795 |                       5795 |                             0 |                      100.00
+ 2025-09-01      |             5598 |                       5598 |                             0 |                      100.00
+ 2025-10-01      |             5994 |                       5994 |                             0 |                      100.00
+ 2025-11-01      |             5755 |                       5755 |                             0 |                      100.00
+ 2025-12-01      |             5894 |                       5894 |                             0 |                      100.00
+ 2026-01-01      |             5918 |                       5918 |                             0 |                      100.00
+ 2026-02-01      |             5286 |                       5286 |                             0 |                      100.00
+ 2026-03-01      |             5929 |                       5929 |                             0 |                      100.00
+ 2026-04-01      |             5709 |                       5709 |                             0 |                      100.00
+ 2026-05-01      |             6055 |                       6055 |                             0 |                      100.00
+ 2026-06-01      |             5710 |                       5710 |                             0 |                      100.00
+ 2026-07-01      |             5939 |                       5939 |                             0 |                      100.00
+ 2026-08-01      |             5830 |                       5830 |                             0 |                      100.00
+(24 rows)
+
+Time: 87.305 ms

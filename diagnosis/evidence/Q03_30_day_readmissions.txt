@@ -1,0 +1,35 @@
+DROP TABLE
+DROP TABLE
+DROP TABLE
+SELECT 28979
+SELECT 29470
+CREATE INDEX
+ANALYZE
+ANALYZE
+SELECT 28979
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                      3861 |                         826 |                    21.39
+ General Surgery            |                      1583 |                         105 |                     6.63
+ Cardiology                 |                      1854 |                         116 |                     6.26
+ Orthopaedics               |                      2185 |                         136 |                     6.22
+ Pulmonology                |                      2456 |                         149 |                     6.07
+ Psychiatry                 |                      2228 |                         134 |                     6.01
+ Neurology                  |                      1818 |                         107 |                     5.89
+ Nephrology                 |                      2473 |                         143 |                     5.78
+ General Medicine           |                      3409 |                         194 |                     5.69
+ Emergency Medicine         |                      2382 |                         135 |                     5.67
+ Obstetrics and Gynaecology |                      1990 |                         107 |                     5.38
+ Paediatrics                |                      2740 |                         135 |                     4.93
+(12 rows)
+
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                     28979 |                        2287 |                     7.89
+(1 row)
+
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters 
+----------------------------+---------------------------+-----------------------------
+                      29470 |                     28979 |                        2287
+(1 row)
+

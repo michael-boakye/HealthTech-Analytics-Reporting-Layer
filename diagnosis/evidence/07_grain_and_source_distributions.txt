@@ -1,0 +1,73 @@
+Timing is on.
+Pager usage is off.
+
+============================================================
+07 - CHILD TABLE MULTIPLICITY AND GRAIN
+============================================================
+
+DIAGNOSES: rows per linked encounter
+ total_source_rows | rows_in_encounter_groups | encounters_with_records | encounters_with_multiple_records | average_records_per_encounter | maximum_records_per_encounter 
+-------------------+--------------------------+-------------------------+----------------------------------+-------------------------------+-------------------------------
+            255612 |                   255612 |                  135882 |                            76267 |                          1.88 |                             6
+(1 row)
+
+Time: 190.254 ms
+
+PROCEDURES: rows per linked encounter
+ total_source_rows | rows_in_encounter_groups | encounters_with_records | encounters_with_multiple_records | average_records_per_encounter | maximum_records_per_encounter 
+-------------------+--------------------------+-------------------------+----------------------------------+-------------------------------+-------------------------------
+            126377 |                   126377 |                   84536 |                            32390 |                          1.49 |                             3
+(1 row)
+
+Time: 89.761 ms
+
+BILLING: rows per valid linked encounter
+ total_source_rows | rows_linked_to_valid_encounters | encounters_with_billing_records | encounters_with_multiple_billing_records | average_billing_records_per_encounter | maximum_billing_records_per_encounter 
+-------------------+---------------------------------+---------------------------------+------------------------------------------+---------------------------------------+---------------------------------------
+            136612 |                          136301 |                          135882 |                                      419 |                                  1.00 |                                     2
+(1 row)
+
+Time: 193.735 ms
+
+BILLING: orphan rows excluded from valid encounter grain
+ orphan_billing_rows | distinct_missing_encounter_ids | orphan_charge_total | orphan_paid_total 
+---------------------+--------------------------------+---------------------+-------------------
+                 311 |                            309 |           636177.56 |              0.00
+(1 row)
+
+Time: 52.244 ms
+
+============================================================
+08 - VISIT TYPE AND BILLING STATUS DISTRIBUTIONS
+============================================================
+
+ENCOUNTERS BY VISIT TYPE
+ visit_type | encounter_count | missing_discharge_count | reversed_date_count 
+------------+-----------------+-------------------------+---------------------
+ emergency  |           28542 |                     115 |                  37
+ inpatient  |           29470 |                     450 |                  41
+ outpatient |           80676 |                       0 |                 102
+(3 rows)
+
+Time: 71.292 ms
+
+BILLING BY PAYMENT STATUS
+ payment_status | billing_row_count | total_charges | total_paid_amount | paid_exceeds_charge_count | negative_charge_count 
+----------------+-------------------+---------------+-------------------+---------------------------+-----------------------
+ outstanding    |             27444 |   53618619.65 |       36782812.60 |                        36 |                    22
+ paid           |             54113 |  104518459.25 |       72456762.18 |                        98 |                    61
+ partially_paid |             27947 |   53815951.35 |       37398107.60 |                       398 |                    36
+ written_off    |             27108 |   53321176.76 |       36975250.27 |                        45 |                    22
+(4 rows)
+
+Time: 91.146 ms
+
+OVERALL BILLING VALUE ANOMALIES
+ total_billing_rows | negative_charge_rows | paid_exceeds_charge_rows | missing_charge_rows | missing_paid_rows 
+--------------------+----------------------+--------------------------+---------------------+-------------------
+             136612 |                  141 |                      577 |                   0 |                 0
+(1 row)
+
+Time: 26.902 ms
+
+END OF SOURCE GRAIN AND DISTRIBUTION ANALYSIS

@@ -1,0 +1,48 @@
+DE04 - Q1 PERFORMANCE BENCHMARK
+================================
+
+Question: Monthly encounter workload by specialty and visit type.
+Method: EXPLAIN (ANALYZE, BUFFERS, SUMMARY ON).
+Two warm-up executions; five measured executions per database.
+Source and reporting executions alternated.
+Timing metric: PostgreSQL Execution Time, milliseconds.
+These are repeated same-server runs, not controlled cold-cache tests.
+
+RESULT RECONCILIATION
+--------------------
+Source output groups: 864
+Reporting output groups: 864
+Source encounters processed: 138688
+Reporting encounters processed: 138688
+
+MEASURED EXECUTION TIMES
+-----------------------
+Run,Clinical source (ms),Reporting layer (ms)
+1,488.763,515.522
+2,679.907,724.396
+3,520.173,490.290
+4,445.764,532.549
+5,503.630,614.844
+
+MEDIAN COMPARISON
+-----------------
+Clinical source median: 503.630 ms
+Reporting layer median: 532.549 ms
+Difference: 28.919 ms
+Reporting layer relative difference: 5.74 percent slower.
+
+PLAN OBSERVATIONS
+-----------------
+Source plan: sequential encounter scan and one hash join.
+Reporting plan: fact scan and three dimension hash joins.
+Both plans used external merge sorting.
+Source sort disk: approximately 5968 kB.
+Reporting sort disk: approximately 5984 kB.
+
+INTERPRETATION
+--------------
+Q1 reconciles to the same 864 groups and 138688 encounters.
+The reporting-layer query was not faster in this benchmark.
+Do not claim a Q1 performance improvement.
+Investigate the other business questions before drawing an overall conclusion.
+The results are same-server repeated runs, not controlled cold-cache measurements.

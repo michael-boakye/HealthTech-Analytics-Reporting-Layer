@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16.15
+    container_name: healthtech-de04-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-clinical_source}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - de04_postgres_data:/var/lib/postgresql/data
+      - ./setup/init_databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+      - ./M04_Resources:/workspace/M04_Resources:ro
+    cpus: 1.0
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  tools:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    profiles:
+      - tools
+    entrypoint: ["python"]
+
+volumes:
+  de04_postgres_data:
+    name: healthtech_de04_postgres_data

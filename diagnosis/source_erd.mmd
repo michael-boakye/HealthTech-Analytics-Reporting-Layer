@@ -1,0 +1,85 @@
+﻿erDiagram
+    SPECIALTIES {
+        int specialty_id PK
+        text specialty_name
+    }
+
+    DEPARTMENTS {
+        int department_id PK
+        text department_name
+        int hospital_id
+        text hospital_name
+    }
+
+    PROVIDERS {
+        int provider_id PK
+        text full_name
+        int specialty_id
+        int department_id
+        text npi
+        boolean active
+        date hired_at
+    }
+
+    PATIENTS {
+        int patient_id PK
+        text first_name
+        text last_name
+        date date_of_birth
+        text sex
+        text city
+        text region
+        date registered_at
+    }
+
+    ENCOUNTERS {
+        int encounter_id PK
+        int patient_id
+        int provider_id
+        int department_id
+        text visit_type
+        date admission_date
+        date discharge_date
+        text admission_source
+        text discharge_disposition
+        int specialty_id
+    }
+
+    DIAGNOSES {
+        int diagnosis_id PK
+        int encounter_id
+        text icd10_code
+        text icd10_description
+        boolean is_primary
+        date diagnosed_at
+    }
+
+    PROCEDURES {
+        int procedure_id PK
+        int encounter_id
+        text cpt_code
+        text cpt_description
+        date performed_at
+        int provider_id
+    }
+
+    BILLING {
+        int billing_id PK
+        int encounter_id
+        numeric charge_amount
+        text payer_type
+        date billed_at
+        numeric paid_amount
+        text payment_status
+    }
+
+    SPECIALTIES ||..o{ PROVIDERS : specialty_id
+    DEPARTMENTS ||..o{ PROVIDERS : department_id
+    PATIENTS ||..o{ ENCOUNTERS : patient_id
+    PROVIDERS ||..o{ ENCOUNTERS : provider_id
+    DEPARTMENTS ||..o{ ENCOUNTERS : department_id
+    SPECIALTIES ||..o{ ENCOUNTERS : specialty_id
+    ENCOUNTERS ||..o{ DIAGNOSES : encounter_id
+    ENCOUNTERS ||..o{ PROCEDURES : encounter_id
+    PROVIDERS ||..o{ PROCEDURES : provider_id
+    ENCOUNTERS ||..o{ BILLING : encounter_id
