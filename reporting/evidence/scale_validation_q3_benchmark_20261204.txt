@@ -1,0 +1,591 @@
+Q03 corrected scale benchmark - five alternating rounds
+
+===== Q03 ROUND 1 - source =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "clinical_source" as user "de04_admin".
+Q3 SOURCE: PREPARE
+DROP TABLE
+Time: 0.377 ms
+DROP TABLE
+Time: 0.199 ms
+DROP TABLE
+Time: 0.168 ms
+SELECT 104581
+Time: 132.895 ms
+SELECT 106355
+Time: 128.793 ms
+CREATE INDEX
+Time: 59.670 ms
+ANALYZE
+Time: 64.669 ms
+ANALYZE
+Time: 36.024 ms
+Q3 SOURCE: CLASSIFY
+SELECT 104581
+Time: 398.021 ms
+ANALYZE
+Time: 73.299 ms
+Q3 SOURCE: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 46.859 ms
+Q3 SOURCE: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 11.328 ms
+Q3 SOURCE: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 317.532 ms
+
+===== Q03 ROUND 1 - reporting =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+Q3 REPORTING: PREPARE
+DROP TABLE
+Time: 1.568 ms
+DROP TABLE
+Time: 0.252 ms
+DROP TABLE
+Time: 0.186 ms
+SELECT 104581
+Time: 455.522 ms
+SELECT 106355
+Time: 417.282 ms
+CREATE INDEX
+Time: 139.612 ms
+ANALYZE
+Time: 72.003 ms
+ANALYZE
+Time: 37.281 ms
+Q3 REPORTING: CLASSIFY
+SELECT 104581
+Time: 429.857 ms
+ANALYZE
+Time: 69.608 ms
+Q3 REPORTING: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 55.072 ms
+Q3 REPORTING: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 11.049 ms
+Q3 REPORTING: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 380.444 ms
+
+===== Q03 ROUND 2 - reporting =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+Q3 REPORTING: PREPARE
+DROP TABLE
+Time: 0.508 ms
+DROP TABLE
+Time: 0.272 ms
+DROP TABLE
+Time: 0.236 ms
+SELECT 104581
+Time: 364.522 ms
+SELECT 106355
+Time: 599.709 ms
+CREATE INDEX
+Time: 111.473 ms
+ANALYZE
+Time: 61.705 ms
+ANALYZE
+Time: 34.480 ms
+Q3 REPORTING: CLASSIFY
+SELECT 104581
+Time: 349.444 ms
+ANALYZE
+Time: 63.698 ms
+Q3 REPORTING: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 40.786 ms
+Q3 REPORTING: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 12.257 ms
+Q3 REPORTING: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 429.458 ms
+
+===== Q03 ROUND 2 - source =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "clinical_source" as user "de04_admin".
+Q3 SOURCE: PREPARE
+DROP TABLE
+Time: 0.477 ms
+DROP TABLE
+Time: 0.206 ms
+DROP TABLE
+Time: 0.193 ms
+SELECT 104581
+Time: 132.685 ms
+SELECT 106355
+Time: 136.775 ms
+CREATE INDEX
+Time: 63.137 ms
+ANALYZE
+Time: 67.687 ms
+ANALYZE
+Time: 38.123 ms
+Q3 SOURCE: CLASSIFY
+SELECT 104581
+Time: 356.781 ms
+ANALYZE
+Time: 69.960 ms
+Q3 SOURCE: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 43.635 ms
+Q3 SOURCE: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 11.221 ms
+Q3 SOURCE: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 312.751 ms
+
+===== Q03 ROUND 3 - source =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "clinical_source" as user "de04_admin".
+Q3 SOURCE: PREPARE
+DROP TABLE
+Time: 0.552 ms
+DROP TABLE
+Time: 0.208 ms
+DROP TABLE
+Time: 0.375 ms
+SELECT 104581
+Time: 127.315 ms
+SELECT 106355
+Time: 119.069 ms
+CREATE INDEX
+Time: 71.526 ms
+ANALYZE
+Time: 64.187 ms
+ANALYZE
+Time: 40.114 ms
+Q3 SOURCE: CLASSIFY
+SELECT 104581
+Time: 350.121 ms
+ANALYZE
+Time: 66.663 ms
+Q3 SOURCE: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 53.767 ms
+Q3 SOURCE: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 14.845 ms
+Q3 SOURCE: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 353.095 ms
+
+===== Q03 ROUND 3 - reporting =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+Q3 REPORTING: PREPARE
+DROP TABLE
+Time: 0.492 ms
+DROP TABLE
+Time: 0.252 ms
+DROP TABLE
+Time: 0.211 ms
+SELECT 104581
+Time: 472.677 ms
+SELECT 106355
+Time: 277.438 ms
+CREATE INDEX
+Time: 81.385 ms
+ANALYZE
+Time: 70.499 ms
+ANALYZE
+Time: 40.040 ms
+Q3 REPORTING: CLASSIFY
+SELECT 104581
+Time: 510.658 ms
+ANALYZE
+Time: 82.916 ms
+Q3 REPORTING: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 49.335 ms
+Q3 REPORTING: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 14.349 ms
+Q3 REPORTING: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 569.457 ms
+
+===== Q03 ROUND 4 - reporting =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+Q3 REPORTING: PREPARE
+DROP TABLE
+Time: 0.510 ms
+DROP TABLE
+Time: 0.234 ms
+DROP TABLE
+Time: 0.190 ms
+SELECT 104581
+Time: 343.157 ms
+SELECT 106355
+Time: 407.833 ms
+CREATE INDEX
+Time: 109.458 ms
+ANALYZE
+Time: 69.996 ms
+ANALYZE
+Time: 41.388 ms
+Q3 REPORTING: CLASSIFY
+SELECT 104581
+Time: 412.107 ms
+ANALYZE
+Time: 66.285 ms
+Q3 REPORTING: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 70.417 ms
+Q3 REPORTING: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 12.904 ms
+Q3 REPORTING: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 614.349 ms
+
+===== Q03 ROUND 4 - source =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "clinical_source" as user "de04_admin".
+Q3 SOURCE: PREPARE
+DROP TABLE
+Time: 0.569 ms
+DROP TABLE
+Time: 0.198 ms
+DROP TABLE
+Time: 0.235 ms
+SELECT 104581
+Time: 135.796 ms
+SELECT 106355
+Time: 126.843 ms
+CREATE INDEX
+Time: 58.808 ms
+ANALYZE
+Time: 58.197 ms
+ANALYZE
+Time: 40.961 ms
+Q3 SOURCE: CLASSIFY
+SELECT 104581
+Time: 372.711 ms
+ANALYZE
+Time: 68.886 ms
+Q3 SOURCE: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 43.170 ms
+Q3 SOURCE: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 12.584 ms
+Q3 SOURCE: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 326.361 ms
+
+===== Q03 ROUND 5 - source =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "clinical_source" as user "de04_admin".
+Q3 SOURCE: PREPARE
+DROP TABLE
+Time: 0.482 ms
+DROP TABLE
+Time: 0.203 ms
+DROP TABLE
+Time: 0.111 ms
+SELECT 104581
+Time: 156.601 ms
+SELECT 106355
+Time: 156.229 ms
+CREATE INDEX
+Time: 78.931 ms
+ANALYZE
+Time: 64.469 ms
+ANALYZE
+Time: 49.002 ms
+Q3 SOURCE: CLASSIFY
+SELECT 104581
+Time: 461.420 ms
+ANALYZE
+Time: 85.457 ms
+Q3 SOURCE: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 50.384 ms
+Q3 SOURCE: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 12.564 ms
+Q3 SOURCE: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 656.309 ms
+
+===== Q03 ROUND 5 - reporting =====
+Timing is on.
+Pager usage is off.
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+Q3 REPORTING: PREPARE
+DROP TABLE
+Time: 0.372 ms
+DROP TABLE
+Time: 0.205 ms
+DROP TABLE
+Time: 0.220 ms
+SELECT 104581
+Time: 557.673 ms
+SELECT 106355
+Time: 386.533 ms
+CREATE INDEX
+Time: 121.465 ms
+ANALYZE
+Time: 78.304 ms
+ANALYZE
+Time: 33.581 ms
+Q3 REPORTING: CLASSIFY
+SELECT 104581
+Time: 411.251 ms
+ANALYZE
+Time: 77.982 ms
+Q3 REPORTING: SPECIALTY RESULTS
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 62.637 ms
+Q3 REPORTING: OVERALL RESULTS
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 13.688 ms
+Q3 REPORTING: ELIGIBILITY COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 813.538 ms

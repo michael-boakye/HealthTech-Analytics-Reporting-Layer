@@ -1,0 +1,470 @@
+Timing is on.
+Pager usage is off.
+Q1 SOURCE WARMUP
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=75288.36..83248.27 rows=26280 width=44) (actual time=1506.296..1958.602 rows=864 loops=1)
+   Group Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type
+   Buffers: shared hit=10 read=5469, temp read=2689 written=2699
+   ->  Sort  (cost=75288.36..76538.36 rows=500001 width=32) (actual time=1505.979..1833.543 rows=500001 loops=1)
+         Sort Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type, e.patient_id
+         Sort Method: external merge  Disk: 21512kB
+         Buffers: shared hit=10 read=5469, temp read=2689 written=2699
+         ->  Hash Join  (cost=1.27..15996.34 rows=500001 width=32) (actual time=0.706..476.257 rows=500001 loops=1)
+               Hash Cond: (e.specialty_id = s.specialty_id)
+               Buffers: shared hit=1 read=5469
+               ->  Seq Scan on encounters e  (cost=0.00..10469.01 rows=500001 width=22) (actual time=0.662..119.460 rows=500001 loops=1)
+                     Buffers: shared read=5469
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.013..0.015 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on specialties s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.005..0.007 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=109 read=29
+ Planning Time: 8.550 ms
+ Execution Time: 1962.919 ms
+(21 rows)
+
+Time: 1991.808 ms (00:01.992)
+Q1 REPORTING WARMUP
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=31894.81..35019.16 rows=124974 width=84) (actual time=1562.167..2004.054 rows=864 loops=1)
+   Group Key: d.month_start, s.specialty_name, v.source_visit_type
+   Buffers: shared hit=779 read=7956, temp read=2694 written=2704
+   ->  Sort  (cost=31894.81..32207.24 rows=124974 width=72) (actual time=1561.990..1868.716 rows=500001 loops=1)
+         Sort Key: d.month_start, s.specialty_name, v.source_visit_type, f.source_patient_id
+         Sort Method: external merge  Disk: 21552kB
+         Buffers: shared hit=779 read=7956, temp read=2694 written=2704
+         ->  Hash Join  (cost=192.81..16187.46 rows=124974 width=72) (actual time=4.550..537.985 rows=500001 loops=1)
+               Hash Cond: (f.admission_date_sk = d.date_sk)
+               Buffers: shared hit=770 read=7956
+               ->  Hash Join  (cost=51.04..15717.28 rows=125000 width=72) (actual time=0.882..415.470 rows=500001 loops=1)
+                     Hash Cond: (f.visit_type_sk = v.visit_type_sk)
+                     Buffers: shared hit=770 read=7921
+                     ->  Hash Join  (cost=28.04..15034.56 rows=250000 width=48) (actual time=0.823..303.535 rows=500001 loops=1)
+                           Hash Cond: (f.specialty_sk = s.specialty_sk)
+                           Buffers: shared hit=769 read=7921
+                           ->  Seq Scan on fact_encounter f  (cost=0.00..13689.01 rows=500001 width=24) (actual time=0.743..147.066 rows=500001 loops=1)
+                                 Buffers: shared hit=768 read=7921
+                           ->  Hash  (cost=21.10..21.10 rows=555 width=40) (actual time=0.037..0.038 rows=12 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on dim_specialty s  (cost=0.00..21.10 rows=555 width=40) (actual time=0.024..0.027 rows=12 loops=1)
+                                       Filter: (NOT is_unknown)
+                                       Rows Removed by Filter: 1
+                                       Buffers: shared hit=1
+                     ->  Hash  (cost=18.00..18.00 rows=400 width=40) (actual time=0.031..0.031 rows=3 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_visit_type v  (cost=0.00..18.00 rows=400 width=40) (actual time=0.021..0.022 rows=3 loops=1)
+                                 Filter: (NOT is_unknown)
+                                 Rows Removed by Filter: 1
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=82.46..82.46 rows=4745 width=8) (actual time=3.580..3.581 rows=4745 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 250kB
+                     Buffers: shared read=35
+                     ->  Seq Scan on dim_date d  (cost=0.00..82.46 rows=4745 width=8) (actual time=0.665..2.327 rows=4745 loops=1)
+                           Filter: (NOT is_unknown)
+                           Rows Removed by Filter: 1
+                           Buffers: shared read=35
+ Planning:
+   Buffers: shared hit=429 read=11
+ Planning Time: 8.480 ms
+ Execution Time: 2007.989 ms
+(43 rows)
+
+Time: 2018.370 ms (00:02.018)
+Q1 SOURCE MEASURED RUN 1
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=75288.36..83248.27 rows=26280 width=44) (actual time=1322.302..1754.231 rows=864 loops=1)
+   Group Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type
+   Buffers: shared hit=42 read=5437, temp read=2689 written=2699
+   ->  Sort  (cost=75288.36..76538.36 rows=500001 width=32) (actual time=1321.830..1627.576 rows=500001 loops=1)
+         Sort Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type, e.patient_id
+         Sort Method: external merge  Disk: 21512kB
+         Buffers: shared hit=42 read=5437, temp read=2689 written=2699
+         ->  Hash Join  (cost=1.27..15996.34 rows=500001 width=32) (actual time=0.156..346.180 rows=500001 loops=1)
+               Hash Cond: (e.specialty_id = s.specialty_id)
+               Buffers: shared hit=33 read=5437
+               ->  Seq Scan on encounters e  (cost=0.00..10469.01 rows=500001 width=22) (actual time=0.081..73.027 rows=500001 loops=1)
+                     Buffers: shared hit=32 read=5437
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.012..0.015 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on specialties s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.004..0.006 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 0.662 ms
+ Execution Time: 1757.845 ms
+(21 rows)
+
+Time: 1759.861 ms (00:01.760)
+Q1 REPORTING MEASURED RUN 1
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=31894.81..35019.16 rows=124974 width=84) (actual time=1451.460..1883.835 rows=864 loops=1)
+   Group Key: d.month_start, s.specialty_name, v.source_visit_type
+   Buffers: shared hit=846 read=7889, temp read=2694 written=2704
+   ->  Sort  (cost=31894.81..32207.24 rows=124974 width=72) (actual time=1451.266..1756.047 rows=500001 loops=1)
+         Sort Key: d.month_start, s.specialty_name, v.source_visit_type, f.source_patient_id
+         Sort Method: external merge  Disk: 21552kB
+         Buffers: shared hit=846 read=7889, temp read=2694 written=2704
+         ->  Hash Join  (cost=192.81..16187.46 rows=124974 width=72) (actual time=1.597..451.463 rows=500001 loops=1)
+               Hash Cond: (f.admission_date_sk = d.date_sk)
+               Buffers: shared hit=837 read=7889
+               ->  Hash Join  (cost=51.04..15717.28 rows=125000 width=72) (actual time=0.143..336.077 rows=500001 loops=1)
+                     Hash Cond: (f.visit_type_sk = v.visit_type_sk)
+                     Buffers: shared hit=802 read=7889
+                     ->  Hash Join  (cost=28.04..15034.56 rows=250000 width=48) (actual time=0.111..232.705 rows=500001 loops=1)
+                           Hash Cond: (f.specialty_sk = s.specialty_sk)
+                           Buffers: shared hit=801 read=7889
+                           ->  Seq Scan on fact_encounter f  (cost=0.00..13689.01 rows=500001 width=24) (actual time=0.074..76.067 rows=500001 loops=1)
+                                 Buffers: shared hit=800 read=7889
+                           ->  Hash  (cost=21.10..21.10 rows=555 width=40) (actual time=0.015..0.016 rows=12 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on dim_specialty s  (cost=0.00..21.10 rows=555 width=40) (actual time=0.008..0.010 rows=12 loops=1)
+                                       Filter: (NOT is_unknown)
+                                       Rows Removed by Filter: 1
+                                       Buffers: shared hit=1
+                     ->  Hash  (cost=18.00..18.00 rows=400 width=40) (actual time=0.015..0.015 rows=3 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_visit_type v  (cost=0.00..18.00 rows=400 width=40) (actual time=0.009..0.010 rows=3 loops=1)
+                                 Filter: (NOT is_unknown)
+                                 Rows Removed by Filter: 1
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=82.46..82.46 rows=4745 width=8) (actual time=1.392..1.393 rows=4745 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 250kB
+                     Buffers: shared hit=35
+                     ->  Seq Scan on dim_date d  (cost=0.00..82.46 rows=4745 width=8) (actual time=0.004..0.636 rows=4745 loops=1)
+                           Filter: (NOT is_unknown)
+                           Rows Removed by Filter: 1
+                           Buffers: shared hit=35
+ Planning:
+   Buffers: shared hit=440
+ Planning Time: 1.498 ms
+ Execution Time: 1886.654 ms
+(43 rows)
+
+Time: 1889.768 ms (00:01.890)
+Q1 SOURCE MEASURED RUN 2
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=75288.36..83248.27 rows=26280 width=44) (actual time=1374.963..1832.458 rows=864 loops=1)
+   Group Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type
+   Buffers: shared hit=74 read=5405, temp read=2689 written=2699
+   ->  Sort  (cost=75288.36..76538.36 rows=500001 width=32) (actual time=1374.796..1694.718 rows=500001 loops=1)
+         Sort Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type, e.patient_id
+         Sort Method: external merge  Disk: 21512kB
+         Buffers: shared hit=74 read=5405, temp read=2689 written=2699
+         ->  Hash Join  (cost=1.27..15996.34 rows=500001 width=32) (actual time=0.144..372.979 rows=500001 loops=1)
+               Hash Cond: (e.specialty_id = s.specialty_id)
+               Buffers: shared hit=65 read=5405
+               ->  Seq Scan on encounters e  (cost=0.00..10469.01 rows=500001 width=22) (actual time=0.091..80.836 rows=500001 loops=1)
+                     Buffers: shared hit=64 read=5405
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.012..0.013 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on specialties s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.004..0.006 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 0.811 ms
+ Execution Time: 1835.471 ms
+(21 rows)
+
+Time: 1838.081 ms (00:01.838)
+Q1 REPORTING MEASURED RUN 2
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=31894.81..35019.16 rows=124974 width=84) (actual time=1614.933..2073.350 rows=864 loops=1)
+   Group Key: d.month_start, s.specialty_name, v.source_visit_type
+   Buffers: shared hit=878 read=7857, temp read=2694 written=2704
+   ->  Sort  (cost=31894.81..32207.24 rows=124974 width=72) (actual time=1614.742..1944.368 rows=500001 loops=1)
+         Sort Key: d.month_start, s.specialty_name, v.source_visit_type, f.source_patient_id
+         Sort Method: external merge  Disk: 21552kB
+         Buffers: shared hit=878 read=7857, temp read=2694 written=2704
+         ->  Hash Join  (cost=192.81..16187.46 rows=124974 width=72) (actual time=3.033..486.574 rows=500001 loops=1)
+               Hash Cond: (f.admission_date_sk = d.date_sk)
+               Buffers: shared hit=869 read=7857
+               ->  Hash Join  (cost=51.04..15717.28 rows=125000 width=72) (actual time=0.188..355.154 rows=500001 loops=1)
+                     Hash Cond: (f.visit_type_sk = v.visit_type_sk)
+                     Buffers: shared hit=834 read=7857
+                     ->  Hash Join  (cost=28.04..15034.56 rows=250000 width=48) (actual time=0.148..248.024 rows=500001 loops=1)
+                           Hash Cond: (f.specialty_sk = s.specialty_sk)
+                           Buffers: shared hit=833 read=7857
+                           ->  Seq Scan on fact_encounter f  (cost=0.00..13689.01 rows=500001 width=24) (actual time=0.099..81.742 rows=500001 loops=1)
+                                 Buffers: shared hit=832 read=7857
+                           ->  Hash  (cost=21.10..21.10 rows=555 width=40) (actual time=0.026..0.028 rows=12 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on dim_specialty s  (cost=0.00..21.10 rows=555 width=40) (actual time=0.015..0.018 rows=12 loops=1)
+                                       Filter: (NOT is_unknown)
+                                       Rows Removed by Filter: 1
+                                       Buffers: shared hit=1
+                     ->  Hash  (cost=18.00..18.00 rows=400 width=40) (actual time=0.019..0.020 rows=3 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_visit_type v  (cost=0.00..18.00 rows=400 width=40) (actual time=0.012..0.013 rows=3 loops=1)
+                                 Filter: (NOT is_unknown)
+                                 Rows Removed by Filter: 1
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=82.46..82.46 rows=4745 width=8) (actual time=2.768..2.768 rows=4745 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 250kB
+                     Buffers: shared hit=35
+                     ->  Seq Scan on dim_date d  (cost=0.00..82.46 rows=4745 width=8) (actual time=0.008..1.241 rows=4745 loops=1)
+                           Filter: (NOT is_unknown)
+                           Rows Removed by Filter: 1
+                           Buffers: shared hit=35
+ Planning:
+   Buffers: shared hit=440
+ Planning Time: 1.731 ms
+ Execution Time: 2076.283 ms
+(43 rows)
+
+Time: 2080.064 ms (00:02.080)
+Q1 SOURCE MEASURED RUN 3
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=75288.36..83248.27 rows=26280 width=44) (actual time=1496.820..1993.106 rows=864 loops=1)
+   Group Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type
+   Buffers: shared hit=106 read=5373, temp read=2689 written=2699
+   ->  Sort  (cost=75288.36..76538.36 rows=500001 width=32) (actual time=1496.554..1857.021 rows=500001 loops=1)
+         Sort Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type, e.patient_id
+         Sort Method: external merge  Disk: 21512kB
+         Buffers: shared hit=106 read=5373, temp read=2689 written=2699
+         ->  Hash Join  (cost=1.27..15996.34 rows=500001 width=32) (actual time=0.139..342.239 rows=500001 loops=1)
+               Hash Cond: (e.specialty_id = s.specialty_id)
+               Buffers: shared hit=97 read=5373
+               ->  Seq Scan on encounters e  (cost=0.00..10469.01 rows=500001 width=22) (actual time=0.101..61.650 rows=500001 loops=1)
+                     Buffers: shared hit=96 read=5373
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.011..0.012 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on specialties s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.004..0.005 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 0.610 ms
+ Execution Time: 1996.274 ms
+(21 rows)
+
+Time: 1998.606 ms (00:01.999)
+Q1 REPORTING MEASURED RUN 3
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=31894.81..35019.16 rows=124974 width=84) (actual time=1602.821..2028.592 rows=864 loops=1)
+   Group Key: d.month_start, s.specialty_name, v.source_visit_type
+   Buffers: shared hit=910 read=7825, temp read=2694 written=2704
+   ->  Sort  (cost=31894.81..32207.24 rows=124974 width=72) (actual time=1602.634..1904.361 rows=500001 loops=1)
+         Sort Key: d.month_start, s.specialty_name, v.source_visit_type, f.source_patient_id
+         Sort Method: external merge  Disk: 21552kB
+         Buffers: shared hit=910 read=7825, temp read=2694 written=2704
+         ->  Hash Join  (cost=192.81..16187.46 rows=124974 width=72) (actual time=2.360..528.575 rows=500001 loops=1)
+               Hash Cond: (f.admission_date_sk = d.date_sk)
+               Buffers: shared hit=901 read=7825
+               ->  Hash Join  (cost=51.04..15717.28 rows=125000 width=72) (actual time=0.275..388.900 rows=500001 loops=1)
+                     Hash Cond: (f.visit_type_sk = v.visit_type_sk)
+                     Buffers: shared hit=866 read=7825
+                     ->  Hash Join  (cost=28.04..15034.56 rows=250000 width=48) (actual time=0.199..273.940 rows=500001 loops=1)
+                           Hash Cond: (f.specialty_sk = s.specialty_sk)
+                           Buffers: shared hit=865 read=7825
+                           ->  Seq Scan on fact_encounter f  (cost=0.00..13689.01 rows=500001 width=24) (actual time=0.136..85.587 rows=500001 loops=1)
+                                 Buffers: shared hit=864 read=7825
+                           ->  Hash  (cost=21.10..21.10 rows=555 width=40) (actual time=0.030..0.031 rows=12 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on dim_specialty s  (cost=0.00..21.10 rows=555 width=40) (actual time=0.018..0.021 rows=12 loops=1)
+                                       Filter: (NOT is_unknown)
+                                       Rows Removed by Filter: 1
+                                       Buffers: shared hit=1
+                     ->  Hash  (cost=18.00..18.00 rows=400 width=40) (actual time=0.039..0.039 rows=3 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_visit_type v  (cost=0.00..18.00 rows=400 width=40) (actual time=0.026..0.027 rows=3 loops=1)
+                                 Filter: (NOT is_unknown)
+                                 Rows Removed by Filter: 1
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=82.46..82.46 rows=4745 width=8) (actual time=1.995..1.996 rows=4745 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 250kB
+                     Buffers: shared hit=35
+                     ->  Seq Scan on dim_date d  (cost=0.00..82.46 rows=4745 width=8) (actual time=0.010..0.897 rows=4745 loops=1)
+                           Filter: (NOT is_unknown)
+                           Rows Removed by Filter: 1
+                           Buffers: shared hit=35
+ Planning:
+   Buffers: shared hit=440
+ Planning Time: 2.770 ms
+ Execution Time: 2034.224 ms
+(43 rows)
+
+Time: 2038.642 ms (00:02.039)
+Q1 SOURCE MEASURED RUN 4
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=75288.36..83248.27 rows=26280 width=44) (actual time=1385.037..1831.430 rows=864 loops=1)
+   Group Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type
+   Buffers: shared hit=138 read=5341, temp read=2689 written=2699
+   ->  Sort  (cost=75288.36..76538.36 rows=500001 width=32) (actual time=1384.843..1710.392 rows=500001 loops=1)
+         Sort Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type, e.patient_id
+         Sort Method: external merge  Disk: 21512kB
+         Buffers: shared hit=138 read=5341, temp read=2689 written=2699
+         ->  Hash Join  (cost=1.27..15996.34 rows=500001 width=32) (actual time=0.121..359.148 rows=500001 loops=1)
+               Hash Cond: (e.specialty_id = s.specialty_id)
+               Buffers: shared hit=129 read=5341
+               ->  Seq Scan on encounters e  (cost=0.00..10469.01 rows=500001 width=22) (actual time=0.067..65.493 rows=500001 loops=1)
+                     Buffers: shared hit=128 read=5341
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.012..0.014 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on specialties s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.005..0.006 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 0.511 ms
+ Execution Time: 1834.722 ms
+(21 rows)
+
+Time: 1836.392 ms (00:01.836)
+Q1 REPORTING MEASURED RUN 4
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=31894.81..35019.16 rows=124974 width=84) (actual time=1646.048..2087.231 rows=864 loops=1)
+   Group Key: d.month_start, s.specialty_name, v.source_visit_type
+   Buffers: shared hit=942 read=7793, temp read=2694 written=2704
+   ->  Sort  (cost=31894.81..32207.24 rows=124974 width=72) (actual time=1645.871..1953.554 rows=500001 loops=1)
+         Sort Key: d.month_start, s.specialty_name, v.source_visit_type, f.source_patient_id
+         Sort Method: external merge  Disk: 21552kB
+         Buffers: shared hit=942 read=7793, temp read=2694 written=2704
+         ->  Hash Join  (cost=192.81..16187.46 rows=124974 width=72) (actual time=2.958..516.473 rows=500001 loops=1)
+               Hash Cond: (f.admission_date_sk = d.date_sk)
+               Buffers: shared hit=933 read=7793
+               ->  Hash Join  (cost=51.04..15717.28 rows=125000 width=72) (actual time=0.251..397.333 rows=500001 loops=1)
+                     Hash Cond: (f.visit_type_sk = v.visit_type_sk)
+                     Buffers: shared hit=898 read=7793
+                     ->  Hash Join  (cost=28.04..15034.56 rows=250000 width=48) (actual time=0.183..281.711 rows=500001 loops=1)
+                           Hash Cond: (f.specialty_sk = s.specialty_sk)
+                           Buffers: shared hit=897 read=7793
+                           ->  Seq Scan on fact_encounter f  (cost=0.00..13689.01 rows=500001 width=24) (actual time=0.125..94.620 rows=500001 loops=1)
+                                 Buffers: shared hit=896 read=7793
+                           ->  Hash  (cost=21.10..21.10 rows=555 width=40) (actual time=0.025..0.027 rows=12 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on dim_specialty s  (cost=0.00..21.10 rows=555 width=40) (actual time=0.016..0.018 rows=12 loops=1)
+                                       Filter: (NOT is_unknown)
+                                       Rows Removed by Filter: 1
+                                       Buffers: shared hit=1
+                     ->  Hash  (cost=18.00..18.00 rows=400 width=40) (actual time=0.035..0.035 rows=3 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_visit_type v  (cost=0.00..18.00 rows=400 width=40) (actual time=0.023..0.025 rows=3 loops=1)
+                                 Filter: (NOT is_unknown)
+                                 Rows Removed by Filter: 1
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=82.46..82.46 rows=4745 width=8) (actual time=2.632..2.632 rows=4745 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 250kB
+                     Buffers: shared hit=35
+                     ->  Seq Scan on dim_date d  (cost=0.00..82.46 rows=4745 width=8) (actual time=0.023..1.239 rows=4745 loops=1)
+                           Filter: (NOT is_unknown)
+                           Rows Removed by Filter: 1
+                           Buffers: shared hit=35
+ Planning:
+   Buffers: shared hit=440
+ Planning Time: 1.842 ms
+ Execution Time: 2090.679 ms
+(43 rows)
+
+Time: 2094.061 ms (00:02.094)
+Q1 SOURCE MEASURED RUN 5
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=75288.36..83248.27 rows=26280 width=44) (actual time=1427.739..1904.528 rows=864 loops=1)
+   Group Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type
+   Buffers: shared hit=170 read=5309, temp read=2689 written=2699
+   ->  Sort  (cost=75288.36..76538.36 rows=500001 width=32) (actual time=1427.302..1767.043 rows=500001 loops=1)
+         Sort Key: ((date_trunc('month'::text, (e.admission_date)::timestamp with time zone))::date), s.specialty_name, e.visit_type, e.patient_id
+         Sort Method: external merge  Disk: 21512kB
+         Buffers: shared hit=170 read=5309, temp read=2689 written=2699
+         ->  Hash Join  (cost=1.27..15996.34 rows=500001 width=32) (actual time=0.127..359.667 rows=500001 loops=1)
+               Hash Cond: (e.specialty_id = s.specialty_id)
+               Buffers: shared hit=161 read=5309
+               ->  Seq Scan on encounters e  (cost=0.00..10469.01 rows=500001 width=22) (actual time=0.089..67.145 rows=500001 loops=1)
+                     Buffers: shared hit=160 read=5309
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.012..0.014 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on specialties s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.005..0.006 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 0.512 ms
+ Execution Time: 1908.827 ms
+(21 rows)
+
+Time: 1910.812 ms (00:01.911)
+Q1 REPORTING MEASURED RUN 5
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=31894.81..35019.16 rows=124974 width=84) (actual time=1753.407..2233.016 rows=864 loops=1)
+   Group Key: d.month_start, s.specialty_name, v.source_visit_type
+   Buffers: shared hit=974 read=7761, temp read=2694 written=2704
+   ->  Sort  (cost=31894.81..32207.24 rows=124974 width=72) (actual time=1753.206..2093.306 rows=500001 loops=1)
+         Sort Key: d.month_start, s.specialty_name, v.source_visit_type, f.source_patient_id
+         Sort Method: external merge  Disk: 21552kB
+         Buffers: shared hit=974 read=7761, temp read=2694 written=2704
+         ->  Hash Join  (cost=192.81..16187.46 rows=124974 width=72) (actual time=1.534..579.424 rows=500001 loops=1)
+               Hash Cond: (f.admission_date_sk = d.date_sk)
+               Buffers: shared hit=965 read=7761
+               ->  Hash Join  (cost=51.04..15717.28 rows=125000 width=72) (actual time=0.170..408.595 rows=500001 loops=1)
+                     Hash Cond: (f.visit_type_sk = v.visit_type_sk)
+                     Buffers: shared hit=930 read=7761
+                     ->  Hash Join  (cost=28.04..15034.56 rows=250000 width=48) (actual time=0.133..281.642 rows=500001 loops=1)
+                           Hash Cond: (f.specialty_sk = s.specialty_sk)
+                           Buffers: shared hit=929 read=7761
+                           ->  Seq Scan on fact_encounter f  (cost=0.00..13689.01 rows=500001 width=24) (actual time=0.097..90.087 rows=500001 loops=1)
+                                 Buffers: shared hit=928 read=7761
+                           ->  Hash  (cost=21.10..21.10 rows=555 width=40) (actual time=0.015..0.017 rows=12 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on dim_specialty s  (cost=0.00..21.10 rows=555 width=40) (actual time=0.009..0.011 rows=12 loops=1)
+                                       Filter: (NOT is_unknown)
+                                       Rows Removed by Filter: 1
+                                       Buffers: shared hit=1
+                     ->  Hash  (cost=18.00..18.00 rows=400 width=40) (actual time=0.018..0.018 rows=3 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_visit_type v  (cost=0.00..18.00 rows=400 width=40) (actual time=0.011..0.012 rows=3 loops=1)
+                                 Filter: (NOT is_unknown)
+                                 Rows Removed by Filter: 1
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=82.46..82.46 rows=4745 width=8) (actual time=1.296..1.297 rows=4745 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 250kB
+                     Buffers: shared hit=35
+                     ->  Seq Scan on dim_date d  (cost=0.00..82.46 rows=4745 width=8) (actual time=0.004..0.642 rows=4745 loops=1)
+                           Filter: (NOT is_unknown)
+                           Rows Removed by Filter: 1
+                           Buffers: shared hit=35
+ Planning:
+   Buffers: shared hit=440
+ Planning Time: 1.683 ms
+ Execution Time: 2236.229 ms
+(43 rows)
+
+Time: 2239.414 ms (00:02.239)

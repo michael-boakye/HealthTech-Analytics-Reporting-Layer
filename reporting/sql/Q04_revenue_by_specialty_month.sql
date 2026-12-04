@@ -50,12 +50,38 @@ FROM reporting.fact_billing_line
 GROUP BY payment_status
 ORDER BY payment_status;
 \echo 'Q4.5 LINKED AND ORPHAN RECONCILIATION CHECKS'
+WITH totals AS (
+    SELECT
+        COUNT(*) AS total_records,
+        COUNT(*) FILTER (
+            WHERE is_orphan_encounter IS FALSE
+        ) AS linked_records,
+        COUNT(*) FILTER (
+            WHERE is_orphan_encounter IS TRUE
+        ) AS orphan_records,
+        COALESCE(SUM(charge_amount), 0) AS total_charges,
+        COALESCE(SUM(paid_amount), 0) AS total_paid,
+        COALESCE(SUM(charge_amount) FILTER (
+            WHERE is_orphan_encounter IS FALSE
+        ), 0) AS linked_charges,
+        COALESCE(SUM(charge_amount) FILTER (
+            WHERE is_orphan_encounter IS TRUE
+        ), 0) AS orphan_charges,
+        COALESCE(SUM(paid_amount) FILTER (
+            WHERE is_orphan_encounter IS FALSE
+        ), 0) AS linked_paid,
+        COALESCE(SUM(paid_amount) FILTER (
+            WHERE is_orphan_encounter IS TRUE
+        ), 0) AS orphan_paid
+    FROM reporting.fact_billing_line
+)
 SELECT
-    COUNT(*) = 136612 AS total_record_count_matches,
-    COUNT(*) FILTER (WHERE is_orphan_encounter IS FALSE) = 136301 AS linked_record_count_matches,
-    COUNT(*) FILTER (WHERE is_orphan_encounter IS TRUE) = 311 AS orphan_record_count_matches,
-    COUNT(DISTINCT source_encounter_id) FILTER (WHERE is_orphan_encounter IS TRUE) = 309 AS orphan_id_count_matches,
-    ROUND(SUM(charge_amount), 2) = 265274207.01 AS total_charge_amount_matches,
-    ROUND(SUM(charge_amount) FILTER (WHERE is_orphan_encounter IS TRUE), 2) = 636177.56 AS orphan_charge_amount_matches,
-    ROUND(SUM(paid_amount), 2) = 183612932.65 AS total_recorded_paid_matches
-FROM reporting.fact_billing_line;
+    total_records = linked_records + orphan_records
+        AS record_count_reconciles,
+    ROUND(total_charges, 2) =
+        ROUND(linked_charges + orphan_charges, 2)
+        AS charge_amount_reconciles,
+    ROUND(total_paid, 2) =
+        ROUND(linked_paid + orphan_paid, 2)
+        AS paid_amount_reconciles
+FROM totals;

@@ -1,0 +1,506 @@
+Timing is on.
+Pager usage is off.
+Q2 SOURCE WARMUP
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=150546.42..150546.54 rows=50 width=20) (actual time=1948.944..1948.955 rows=50 loops=1)
+   Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+   ->  Sort  (cost=150546.42..150646.42 rows=40000 width=20) (actual time=1907.557..1907.563 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+         ->  HashAggregate  (cost=148817.65..149217.65 rows=40000 width=20) (actual time=1907.126..1907.367 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared read=12822, temp read=5907 written=9586
+               ->  HashAggregate  (cost=114517.95..132710.45 rows=920411 width=16) (actual time=1335.783..1691.840 rows=705378 loops=1)
+                     Group Key: d.encounter_id, d.icd10_code, p.cpt_code
+                     Planned Partitions: 16  Batches: 17  Memory Usage: 8337kB  Disk Usage: 31088kB
+                     Buffers: shared read=12822, temp read=5907 written=9586
+                     ->  Hash Join  (cost=14779.45..53253.10 rows=920411 width=16) (actual time=200.892..945.466 rows=711054 loops=1)
+                           Hash Cond: (d.encounter_id = p.encounter_id)
+                           Buffers: shared read=12822, temp read=3225 written=3225
+                           ->  Seq Scan on diagnoses d  (cost=0.00..16093.36 rows=766836 width=10) (actual time=1.123..210.690 rows=766836 loops=1)
+                                 Filter: (icd10_code IS NOT NULL)
+                                 Buffers: shared read=8425
+                           ->  Hash  (cost=8188.31..8188.31 rows=379131 width=10) (actual time=196.930..196.932 rows=379131 loops=1)
+                                 Buckets: 262144  Batches: 4  Memory Usage: 6123kB
+                                 Buffers: shared read=4397, temp written=1110
+                                 ->  Seq Scan on procedures p  (cost=0.00..8188.31 rows=379131 width=10) (actual time=1.260..97.883 rows=379131 loops=1)
+                                       Filter: (cpt_code IS NOT NULL)
+                                       Buffers: shared read=4397
+ Planning:
+   Buffers: shared hit=122 read=2 dirtied=1
+ Planning Time: 3.326 ms
+ JIT:
+   Functions: 25
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.877 ms, Inlining 0.000 ms, Optimization 0.973 ms, Emission 42.424 ms, Total 45.274 ms
+ Execution Time: 2387.320 ms
+(34 rows)
+
+Time: 2393.115 ms (00:02.393)
+Q2 REPORTING WARMUP
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=106471.40..106471.53 rows=50 width=20) (actual time=1780.907..1780.921 rows=50 loops=1)
+   Buffers: shared hit=15153 read=18190
+   ->  Sort  (cost=106471.40..106571.40 rows=40000 width=20) (actual time=1764.352..1764.360 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.diagnosis_code, p.procedure_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=15153 read=18190
+         ->  HashAggregate  (cost=104742.63..105142.63 rows=40000 width=20) (actual time=1763.633..1764.061 rows=555 loops=1)
+               Group Key: d.diagnosis_code, p.procedure_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared hit=15150 read=18190
+               ->  Unique  (cost=2.42..89225.38 rows=886700 width=20) (actual time=3.360..1516.984 rows=705378 loops=1)
+                     Buffers: shared hit=15150 read=18190
+                     ->  Incremental Sort  (cost=2.42..82575.13 rows=886700 width=20) (actual time=3.359..1368.724 rows=711054 loops=1)
+                           Sort Key: d.encounter_sk, d.diagnosis_code, p.procedure_code
+                           Presorted Key: d.encounter_sk
+                           Full-sort Groups: 21166  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+                           Buffers: shared hit=15150 read=18190
+                           ->  Merge Join  (cost=2.11..58123.79 rows=886700 width=20) (actual time=3.242..1008.836 rows=711054 loops=1)
+                                 Merge Cond: (p.encounter_sk = d.encounter_sk)
+                                 Buffers: shared hit=15150 read=18190
+                                 ->  Index Scan using ix_bridge_procedure_encounter on bridge_encounter_procedure p  (cost=0.42..14982.40 rows=379131 width=14) (actual time=1.677..172.491 rows=379131 loops=1)
+                                       Filter: (procedure_code IS NOT NULL)
+                                       Buffers: shared hit=1175 read=6454
+                                 ->  Materialize  (cost=0.42..30810.49 rows=766836 width=14) (actual time=1.538..551.091 rows=1002477 loops=1)
+                                       Buffers: shared hit=13975 read=11736
+                                       ->  Index Scan using ix_bridge_diagnosis_encounter on bridge_encounter_diagnosis d  (cost=0.42..28893.40 rows=766836 width=14) (actual time=1.532..402.178 rows=766836 loops=1)
+                                             Filter: (diagnosis_code IS NOT NULL)
+                                             Buffers: shared hit=13975 read=11736
+ Planning:
+   Buffers: shared hit=233 read=20
+ Planning Time: 12.409 ms
+ JIT:
+   Functions: 18
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.629 ms, Inlining 0.000 ms, Optimization 0.887 ms, Emission 15.740 ms, Total 18.256 ms
+ Execution Time: 1823.475 ms
+(36 rows)
+
+Time: 1838.273 ms (00:01.838)
+Q2 SOURCE MEASURED RUN 1
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=150546.42..150546.54 rows=50 width=20) (actual time=1689.740..1689.750 rows=50 loops=1)
+   Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+   ->  Sort  (cost=150546.42..150646.42 rows=40000 width=20) (actual time=1671.846..1671.852 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+         ->  HashAggregate  (cost=148817.65..149217.65 rows=40000 width=20) (actual time=1671.405..1671.635 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared read=12822, temp read=5907 written=9586
+               ->  HashAggregate  (cost=114517.95..132710.45 rows=920411 width=16) (actual time=1210.801..1497.107 rows=705378 loops=1)
+                     Group Key: d.encounter_id, d.icd10_code, p.cpt_code
+                     Planned Partitions: 16  Batches: 17  Memory Usage: 8337kB  Disk Usage: 31088kB
+                     Buffers: shared read=12822, temp read=5907 written=9586
+                     ->  Hash Join  (cost=14779.45..53253.10 rows=920411 width=16) (actual time=176.306..837.063 rows=711054 loops=1)
+                           Hash Cond: (d.encounter_id = p.encounter_id)
+                           Buffers: shared read=12822, temp read=3225 written=3225
+                           ->  Seq Scan on diagnoses d  (cost=0.00..16093.36 rows=766836 width=10) (actual time=0.064..144.835 rows=766836 loops=1)
+                                 Filter: (icd10_code IS NOT NULL)
+                                 Buffers: shared read=8425
+                           ->  Hash  (cost=8188.31..8188.31 rows=379131 width=10) (actual time=172.289..172.290 rows=379131 loops=1)
+                                 Buckets: 262144  Batches: 4  Memory Usage: 6123kB
+                                 Buffers: shared read=4397, temp written=1110
+                                 ->  Seq Scan on procedures p  (cost=0.00..8188.31 rows=379131 width=10) (actual time=0.113..70.663 rows=379131 loops=1)
+                                       Filter: (cpt_code IS NOT NULL)
+                                       Buffers: shared read=4397
+ Planning:
+   Buffers: shared hit=122 read=2
+ Planning Time: 1.378 ms
+ JIT:
+   Functions: 25
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 2.929 ms, Inlining 0.000 ms, Optimization 0.959 ms, Emission 19.435 ms, Total 23.322 ms
+ Execution Time: 1776.449 ms
+(34 rows)
+
+Time: 1780.121 ms (00:01.780)
+Q2 REPORTING MEASURED RUN 1
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=106471.40..106471.53 rows=50 width=20) (actual time=1428.250..1428.259 rows=50 loops=1)
+   Buffers: shared hit=19327 read=14016
+   ->  Sort  (cost=106471.40..106571.40 rows=40000 width=20) (actual time=1413.240..1413.245 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.diagnosis_code, p.procedure_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=19327 read=14016
+         ->  HashAggregate  (cost=104742.63..105142.63 rows=40000 width=20) (actual time=1412.639..1412.998 rows=555 loops=1)
+               Group Key: d.diagnosis_code, p.procedure_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared hit=19324 read=14016
+               ->  Unique  (cost=2.42..89225.38 rows=886700 width=20) (actual time=0.131..1196.449 rows=705378 loops=1)
+                     Buffers: shared hit=19324 read=14016
+                     ->  Incremental Sort  (cost=2.42..82575.13 rows=886700 width=20) (actual time=0.130..1057.730 rows=711054 loops=1)
+                           Sort Key: d.encounter_sk, d.diagnosis_code, p.procedure_code
+                           Presorted Key: d.encounter_sk
+                           Full-sort Groups: 21166  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+                           Buffers: shared hit=19324 read=14016
+                           ->  Merge Join  (cost=2.11..58123.79 rows=886700 width=20) (actual time=0.073..743.319 rows=711054 loops=1)
+                                 Merge Cond: (p.encounter_sk = d.encounter_sk)
+                                 Buffers: shared hit=19324 read=14016
+                                 ->  Index Scan using ix_bridge_procedure_encounter on bridge_encounter_procedure p  (cost=0.42..14982.40 rows=379131 width=14) (actual time=0.040..121.452 rows=379131 loops=1)
+                                       Filter: (procedure_code IS NOT NULL)
+                                       Buffers: shared hit=1851 read=5778
+                                 ->  Materialize  (cost=0.42..30810.49 rows=766836 width=14) (actual time=0.022..361.862 rows=1002477 loops=1)
+                                       Buffers: shared hit=17473 read=8238
+                                       ->  Index Scan using ix_bridge_diagnosis_encounter on bridge_encounter_diagnosis d  (cost=0.42..28893.40 rows=766836 width=14) (actual time=0.020..231.538 rows=766836 loops=1)
+                                             Filter: (diagnosis_code IS NOT NULL)
+                                             Buffers: shared hit=17473 read=8238
+ Planning:
+   Buffers: shared hit=235 read=18
+ Planning Time: 3.723 ms
+ JIT:
+   Functions: 18
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.737 ms, Inlining 0.000 ms, Optimization 0.708 ms, Emission 14.339 ms, Total 16.784 ms
+ Execution Time: 1469.139 ms
+(36 rows)
+
+Time: 1475.012 ms (00:01.475)
+Q2 SOURCE MEASURED RUN 2
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=150546.42..150546.54 rows=50 width=20) (actual time=1625.212..1625.235 rows=50 loops=1)
+   Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+   ->  Sort  (cost=150546.42..150646.42 rows=40000 width=20) (actual time=1610.641..1610.660 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+         ->  HashAggregate  (cost=148817.65..149217.65 rows=40000 width=20) (actual time=1610.216..1610.465 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared read=12822, temp read=5907 written=9586
+               ->  HashAggregate  (cost=114517.95..132710.45 rows=920411 width=16) (actual time=1065.359..1383.814 rows=705378 loops=1)
+                     Group Key: d.encounter_id, d.icd10_code, p.cpt_code
+                     Planned Partitions: 16  Batches: 17  Memory Usage: 8337kB  Disk Usage: 31088kB
+                     Buffers: shared read=12822, temp read=5907 written=9586
+                     ->  Hash Join  (cost=14779.45..53253.10 rows=920411 width=16) (actual time=176.535..736.010 rows=711054 loops=1)
+                           Hash Cond: (d.encounter_id = p.encounter_id)
+                           Buffers: shared read=12822, temp read=3225 written=3225
+                           ->  Seq Scan on diagnoses d  (cost=0.00..16093.36 rows=766836 width=10) (actual time=0.065..111.727 rows=766836 loops=1)
+                                 Filter: (icd10_code IS NOT NULL)
+                                 Buffers: shared read=8425
+                           ->  Hash  (cost=8188.31..8188.31 rows=379131 width=10) (actual time=174.229..174.237 rows=379131 loops=1)
+                                 Buckets: 262144  Batches: 4  Memory Usage: 6123kB
+                                 Buffers: shared read=4397, temp written=1110
+                                 ->  Seq Scan on procedures p  (cost=0.00..8188.31 rows=379131 width=10) (actual time=0.116..79.533 rows=379131 loops=1)
+                                       Filter: (cpt_code IS NOT NULL)
+                                       Buffers: shared read=4397
+ Planning:
+   Buffers: shared hit=122 read=2
+ Planning Time: 1.229 ms
+ JIT:
+   Functions: 25
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.670 ms, Inlining 0.000 ms, Optimization 1.240 ms, Emission 15.230 ms, Total 18.140 ms
+ Execution Time: 1672.742 ms
+(34 rows)
+
+Time: 1676.201 ms (00:01.676)
+Q2 REPORTING MEASURED RUN 2
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=106471.40..106471.53 rows=50 width=20) (actual time=1314.719..1314.727 rows=50 loops=1)
+   Buffers: shared hit=19655 read=13688
+   ->  Sort  (cost=106471.40..106571.40 rows=40000 width=20) (actual time=1299.181..1299.185 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.diagnosis_code, p.procedure_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=19655 read=13688
+         ->  HashAggregate  (cost=104742.63..105142.63 rows=40000 width=20) (actual time=1298.782..1299.033 rows=555 loops=1)
+               Group Key: d.diagnosis_code, p.procedure_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared hit=19652 read=13688
+               ->  Unique  (cost=2.42..89225.38 rows=886700 width=20) (actual time=0.149..1098.438 rows=705378 loops=1)
+                     Buffers: shared hit=19652 read=13688
+                     ->  Incremental Sort  (cost=2.42..82575.13 rows=886700 width=20) (actual time=0.149..976.725 rows=711054 loops=1)
+                           Sort Key: d.encounter_sk, d.diagnosis_code, p.procedure_code
+                           Presorted Key: d.encounter_sk
+                           Full-sort Groups: 21166  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+                           Buffers: shared hit=19652 read=13688
+                           ->  Merge Join  (cost=2.11..58123.79 rows=886700 width=20) (actual time=0.084..684.850 rows=711054 loops=1)
+                                 Merge Cond: (p.encounter_sk = d.encounter_sk)
+                                 Buffers: shared hit=19652 read=13688
+                                 ->  Index Scan using ix_bridge_procedure_encounter on bridge_encounter_procedure p  (cost=0.42..14982.40 rows=379131 width=14) (actual time=0.042..113.279 rows=379131 loops=1)
+                                       Filter: (procedure_code IS NOT NULL)
+                                       Buffers: shared hit=1908 read=5721
+                                 ->  Materialize  (cost=0.42..30810.49 rows=766836 width=14) (actual time=0.028..338.820 rows=1002477 loops=1)
+                                       Buffers: shared hit=17744 read=7967
+                                       ->  Index Scan using ix_bridge_diagnosis_encounter on bridge_encounter_diagnosis d  (cost=0.42..28893.40 rows=766836 width=14) (actual time=0.026..218.220 rows=766836 loops=1)
+                                             Filter: (diagnosis_code IS NOT NULL)
+                                             Buffers: shared hit=17744 read=7967
+ Planning:
+   Buffers: shared hit=241 read=12
+ Planning Time: 2.269 ms
+ JIT:
+   Functions: 18
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 2.886 ms, Inlining 0.000 ms, Optimization 0.676 ms, Emission 14.915 ms, Total 18.476 ms
+ Execution Time: 1360.488 ms
+(36 rows)
+
+Time: 1365.218 ms (00:01.365)
+Q2 SOURCE MEASURED RUN 3
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=150546.42..150546.54 rows=50 width=20) (actual time=1453.472..1453.480 rows=50 loops=1)
+   Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+   ->  Sort  (cost=150546.42..150646.42 rows=40000 width=20) (actual time=1435.621..1435.626 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+         ->  HashAggregate  (cost=148817.65..149217.65 rows=40000 width=20) (actual time=1435.214..1435.438 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared read=12822, temp read=5907 written=9586
+               ->  HashAggregate  (cost=114517.95..132710.45 rows=920411 width=16) (actual time=1001.547..1266.284 rows=705378 loops=1)
+                     Group Key: d.encounter_id, d.icd10_code, p.cpt_code
+                     Planned Partitions: 16  Batches: 17  Memory Usage: 8337kB  Disk Usage: 31088kB
+                     Buffers: shared read=12822, temp read=5907 written=9586
+                     ->  Hash Join  (cost=14779.45..53253.10 rows=920411 width=16) (actual time=126.710..672.716 rows=711054 loops=1)
+                           Hash Cond: (d.encounter_id = p.encounter_id)
+                           Buffers: shared read=12822, temp read=3225 written=3225
+                           ->  Seq Scan on diagnoses d  (cost=0.00..16093.36 rows=766836 width=10) (actual time=0.074..114.410 rows=766836 loops=1)
+                                 Filter: (icd10_code IS NOT NULL)
+                                 Buffers: shared read=8425
+                           ->  Hash  (cost=8188.31..8188.31 rows=379131 width=10) (actual time=124.690..124.691 rows=379131 loops=1)
+                                 Buckets: 262144  Batches: 4  Memory Usage: 6123kB
+                                 Buffers: shared read=4397, temp written=1110
+                                 ->  Seq Scan on procedures p  (cost=0.00..8188.31 rows=379131 width=10) (actual time=0.060..54.408 rows=379131 loops=1)
+                                       Filter: (cpt_code IS NOT NULL)
+                                       Buffers: shared read=4397
+ Planning:
+   Buffers: shared hit=115 read=9
+ Planning Time: 4.240 ms
+ JIT:
+   Functions: 25
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 2.303 ms, Inlining 0.000 ms, Optimization 1.037 ms, Emission 18.503 ms, Total 21.843 ms
+ Execution Time: 1516.401 ms
+(34 rows)
+
+Time: 1535.104 ms (00:01.535)
+Q2 REPORTING MEASURED RUN 3
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=106471.40..106471.53 rows=50 width=20) (actual time=1216.062..1216.070 rows=50 loops=1)
+   Buffers: shared hit=20298 read=13045
+   ->  Sort  (cost=106471.40..106571.40 rows=40000 width=20) (actual time=1204.101..1204.105 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.diagnosis_code, p.procedure_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=20298 read=13045
+         ->  HashAggregate  (cost=104742.63..105142.63 rows=40000 width=20) (actual time=1203.679..1203.949 rows=555 loops=1)
+               Group Key: d.diagnosis_code, p.procedure_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared hit=20295 read=13045
+               ->  Unique  (cost=2.42..89225.38 rows=886700 width=20) (actual time=0.145..1012.209 rows=705378 loops=1)
+                     Buffers: shared hit=20295 read=13045
+                     ->  Incremental Sort  (cost=2.42..82575.13 rows=886700 width=20) (actual time=0.144..897.950 rows=711054 loops=1)
+                           Sort Key: d.encounter_sk, d.diagnosis_code, p.procedure_code
+                           Presorted Key: d.encounter_sk
+                           Full-sort Groups: 21166  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+                           Buffers: shared hit=20295 read=13045
+                           ->  Merge Join  (cost=2.11..58123.79 rows=886700 width=20) (actual time=0.085..623.517 rows=711054 loops=1)
+                                 Merge Cond: (p.encounter_sk = d.encounter_sk)
+                                 Buffers: shared hit=20295 read=13045
+                                 ->  Index Scan using ix_bridge_procedure_encounter on bridge_encounter_procedure p  (cost=0.42..14982.40 rows=379131 width=14) (actual time=0.039..102.848 rows=379131 loops=1)
+                                       Filter: (procedure_code IS NOT NULL)
+                                       Buffers: shared hit=2103 read=5526
+                                 ->  Materialize  (cost=0.42..30810.49 rows=766836 width=14) (actual time=0.033..305.638 rows=1002477 loops=1)
+                                       Buffers: shared hit=18192 read=7519
+                                       ->  Index Scan using ix_bridge_diagnosis_encounter on bridge_encounter_diagnosis d  (cost=0.42..28893.40 rows=766836 width=14) (actual time=0.021..194.538 rows=766836 loops=1)
+                                             Filter: (diagnosis_code IS NOT NULL)
+                                             Buffers: shared hit=18192 read=7519
+ Planning:
+   Buffers: shared hit=234 read=19
+ Planning Time: 5.493 ms
+ JIT:
+   Functions: 18
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 2.066 ms, Inlining 0.000 ms, Optimization 0.565 ms, Emission 11.439 ms, Total 14.069 ms
+ Execution Time: 1244.253 ms
+(36 rows)
+
+Time: 1264.910 ms (00:01.265)
+Q2 SOURCE MEASURED RUN 4
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=150546.42..150546.54 rows=50 width=20) (actual time=1393.453..1393.461 rows=50 loops=1)
+   Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+   ->  Sort  (cost=150546.42..150646.42 rows=40000 width=20) (actual time=1380.577..1380.582 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+         ->  HashAggregate  (cost=148817.65..149217.65 rows=40000 width=20) (actual time=1380.167..1380.416 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared read=12822, temp read=5907 written=9586
+               ->  HashAggregate  (cost=114517.95..132710.45 rows=920411 width=16) (actual time=994.207..1223.102 rows=705378 loops=1)
+                     Group Key: d.encounter_id, d.icd10_code, p.cpt_code
+                     Planned Partitions: 16  Batches: 17  Memory Usage: 8337kB  Disk Usage: 31088kB
+                     Buffers: shared read=12822, temp read=5907 written=9586
+                     ->  Hash Join  (cost=14779.45..53253.10 rows=920411 width=16) (actual time=121.196..671.213 rows=711054 loops=1)
+                           Hash Cond: (d.encounter_id = p.encounter_id)
+                           Buffers: shared read=12822, temp read=3225 written=3225
+                           ->  Seq Scan on diagnoses d  (cost=0.00..16093.36 rows=766836 width=10) (actual time=0.047..109.711 rows=766836 loops=1)
+                                 Filter: (icd10_code IS NOT NULL)
+                                 Buffers: shared read=8425
+                           ->  Hash  (cost=8188.31..8188.31 rows=379131 width=10) (actual time=119.764..119.765 rows=379131 loops=1)
+                                 Buckets: 262144  Batches: 4  Memory Usage: 6123kB
+                                 Buffers: shared read=4397, temp written=1110
+                                 ->  Seq Scan on procedures p  (cost=0.00..8188.31 rows=379131 width=10) (actual time=0.034..52.139 rows=379131 loops=1)
+                                       Filter: (cpt_code IS NOT NULL)
+                                       Buffers: shared read=4397
+ Planning:
+   Buffers: shared hit=115 read=9
+ Planning Time: 1.408 ms
+ JIT:
+   Functions: 25
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.240 ms, Inlining 0.000 ms, Optimization 0.714 ms, Emission 13.696 ms, Total 15.650 ms
+ Execution Time: 1443.248 ms
+(34 rows)
+
+Time: 1447.190 ms (00:01.447)
+Q2 REPORTING MEASURED RUN 4
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=106471.40..106471.53 rows=50 width=20) (actual time=1275.731..1275.738 rows=50 loops=1)
+   Buffers: shared hit=18472 read=14871
+   ->  Sort  (cost=106471.40..106571.40 rows=40000 width=20) (actual time=1259.555..1259.559 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.diagnosis_code, p.procedure_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=18472 read=14871
+         ->  HashAggregate  (cost=104742.63..105142.63 rows=40000 width=20) (actual time=1259.177..1259.394 rows=555 loops=1)
+               Group Key: d.diagnosis_code, p.procedure_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared hit=18469 read=14871
+               ->  Unique  (cost=2.42..89225.38 rows=886700 width=20) (actual time=0.237..1068.157 rows=705378 loops=1)
+                     Buffers: shared hit=18469 read=14871
+                     ->  Incremental Sort  (cost=2.42..82575.13 rows=886700 width=20) (actual time=0.236..950.777 rows=711054 loops=1)
+                           Sort Key: d.encounter_sk, d.diagnosis_code, p.procedure_code
+                           Presorted Key: d.encounter_sk
+                           Full-sort Groups: 21166  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+                           Buffers: shared hit=18469 read=14871
+                           ->  Merge Join  (cost=2.11..58123.79 rows=886700 width=20) (actual time=0.174..667.754 rows=711054 loops=1)
+                                 Merge Cond: (p.encounter_sk = d.encounter_sk)
+                                 Buffers: shared hit=18469 read=14871
+                                 ->  Index Scan using ix_bridge_procedure_encounter on bridge_encounter_procedure p  (cost=0.42..14982.40 rows=379131 width=14) (actual time=0.129..108.988 rows=379131 loops=1)
+                                       Filter: (procedure_code IS NOT NULL)
+                                       Buffers: shared hit=1573 read=6056
+                                 ->  Materialize  (cost=0.42..30810.49 rows=766836 width=14) (actual time=0.032..325.840 rows=1002477 loops=1)
+                                       Buffers: shared hit=16896 read=8815
+                                       ->  Index Scan using ix_bridge_diagnosis_encounter on bridge_encounter_diagnosis d  (cost=0.42..28893.40 rows=766836 width=14) (actual time=0.024..211.569 rows=766836 loops=1)
+                                             Filter: (diagnosis_code IS NOT NULL)
+                                             Buffers: shared hit=16896 read=8815
+ Planning:
+   Buffers: shared hit=228 read=25
+ Planning Time: 2.599 ms
+ JIT:
+   Functions: 18
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.889 ms, Inlining 0.000 ms, Optimization 0.883 ms, Emission 15.334 ms, Total 18.105 ms
+ Execution Time: 1314.084 ms
+(36 rows)
+
+Time: 1319.400 ms (00:01.319)
+Q2 SOURCE MEASURED RUN 5
+You are now connected to database "clinical_source" as user "de04_admin".
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=150546.42..150546.54 rows=50 width=20) (actual time=1467.231..1467.274 rows=50 loops=1)
+   Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+   ->  Sort  (cost=150546.42..150646.42 rows=40000 width=20) (actual time=1452.505..1452.541 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=6 read=12822, temp read=5907 written=9586
+         ->  HashAggregate  (cost=148817.65..149217.65 rows=40000 width=20) (actual time=1451.904..1452.298 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared read=12822, temp read=5907 written=9586
+               ->  HashAggregate  (cost=114517.95..132710.45 rows=920411 width=16) (actual time=1017.522..1279.019 rows=705378 loops=1)
+                     Group Key: d.encounter_id, d.icd10_code, p.cpt_code
+                     Planned Partitions: 16  Batches: 17  Memory Usage: 8337kB  Disk Usage: 31088kB
+                     Buffers: shared read=12822, temp read=5907 written=9586
+                     ->  Hash Join  (cost=14779.45..53253.10 rows=920411 width=16) (actual time=149.426..701.694 rows=711054 loops=1)
+                           Hash Cond: (d.encounter_id = p.encounter_id)
+                           Buffers: shared read=12822, temp read=3225 written=3225
+                           ->  Seq Scan on diagnoses d  (cost=0.00..16093.36 rows=766836 width=10) (actual time=0.043..115.529 rows=766836 loops=1)
+                                 Filter: (icd10_code IS NOT NULL)
+                                 Buffers: shared read=8425
+                           ->  Hash  (cost=8188.31..8188.31 rows=379131 width=10) (actual time=147.988..148.018 rows=379131 loops=1)
+                                 Buckets: 262144  Batches: 4  Memory Usage: 6123kB
+                                 Buffers: shared read=4397, temp written=1110
+                                 ->  Seq Scan on procedures p  (cost=0.00..8188.31 rows=379131 width=10) (actual time=0.050..60.907 rows=379131 loops=1)
+                                       Filter: (cpt_code IS NOT NULL)
+                                       Buffers: shared read=4397
+ Planning:
+   Buffers: shared hit=109 read=15
+ Planning Time: 4.160 ms
+ JIT:
+   Functions: 25
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 2.233 ms, Inlining 0.000 ms, Optimization 0.989 ms, Emission 15.566 ms, Total 18.788 ms
+ Execution Time: 1537.309 ms
+(34 rows)
+
+Time: 1546.737 ms (00:01.547)
+Q2 REPORTING MEASURED RUN 5
+You are now connected to database "healthtech_reporting" as user "de04_admin".
+                                                                                                      QUERY PLAN                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=106471.40..106471.53 rows=50 width=20) (actual time=1479.207..1479.217 rows=50 loops=1)
+   Buffers: shared hit=19638 read=13705
+   ->  Sort  (cost=106471.40..106571.40 rows=40000 width=20) (actual time=1466.239..1466.244 rows=50 loops=1)
+         Sort Key: (count(*)) DESC, d.diagnosis_code, p.procedure_code
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=19638 read=13705
+         ->  HashAggregate  (cost=104742.63..105142.63 rows=40000 width=20) (actual time=1465.716..1466.040 rows=555 loops=1)
+               Group Key: d.diagnosis_code, p.procedure_code
+               Batches: 1  Memory Usage: 1617kB
+               Buffers: shared hit=19635 read=13705
+               ->  Unique  (cost=2.42..89225.38 rows=886700 width=20) (actual time=0.139..1234.881 rows=705378 loops=1)
+                     Buffers: shared hit=19635 read=13705
+                     ->  Incremental Sort  (cost=2.42..82575.13 rows=886700 width=20) (actual time=0.138..1097.631 rows=711054 loops=1)
+                           Sort Key: d.encounter_sk, d.diagnosis_code, p.procedure_code
+                           Presorted Key: d.encounter_sk
+                           Full-sort Groups: 21166  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+                           Buffers: shared hit=19635 read=13705
+                           ->  Merge Join  (cost=2.11..58123.79 rows=886700 width=20) (actual time=0.079..753.863 rows=711054 loops=1)
+                                 Merge Cond: (p.encounter_sk = d.encounter_sk)
+                                 Buffers: shared hit=19635 read=13705
+                                 ->  Index Scan using ix_bridge_procedure_encounter on bridge_encounter_procedure p  (cost=0.42..14982.40 rows=379131 width=14) (actual time=0.038..122.937 rows=379131 loops=1)
+                                       Filter: (procedure_code IS NOT NULL)
+                                       Buffers: shared hit=1960 read=5669
+                                 ->  Materialize  (cost=0.42..30810.49 rows=766836 width=14) (actual time=0.027..372.010 rows=1002477 loops=1)
+                                       Buffers: shared hit=17675 read=8036
+                                       ->  Index Scan using ix_bridge_diagnosis_encounter on bridge_encounter_diagnosis d  (cost=0.42..28893.40 rows=766836 width=14) (actual time=0.021..237.892 rows=766836 loops=1)
+                                             Filter: (diagnosis_code IS NOT NULL)
+                                             Buffers: shared hit=17675 read=8036
+ Planning:
+   Buffers: shared hit=234 read=19
+ Planning Time: 5.157 ms
+ JIT:
+   Functions: 18
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.078 ms, Inlining 0.000 ms, Optimization 0.998 ms, Emission 12.012 ms, Total 14.089 ms
+ Execution Time: 1508.687 ms
+(36 rows)
+
+Time: 1517.005 ms (00:01.517)

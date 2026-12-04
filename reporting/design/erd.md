@@ -1,67 +1,157 @@
-# HealthTech Reporting Layer - Entity Relationship Diagram
+# HealthTech Reporting Layer — Entity Relationship Diagram
 
-## Purpose
+The diagram below represents the implemented PostgreSQL reporting schema.
+It is derived from `reporting/sql/01_create_reporting_schema.sql`.
 
-This diagram represents the implemented PostgreSQL reporting schema. Relationships shown are based on declared foreign-key constraints.
-
-## Entity Relationship Diagram
+## Mermaid ERD
 
 ```mermaid
 erDiagram
-    DIM_PATIENT ||--o{ FACT_ENCOUNTER : patient
-    DIM_PROVIDER ||--o{ FACT_ENCOUNTER : provider
-    DIM_SPECIALTY ||--o{ FACT_ENCOUNTER : encounter_specialty
-    DIM_DEPARTMENT ||--o{ FACT_ENCOUNTER : encounter_department
-    DIM_VISIT_TYPE ||--o{ FACT_ENCOUNTER : visit_type
-    DIM_DATE ||--o{ FACT_ENCOUNTER : admission_date
-    DIM_DATE ||--o{ FACT_ENCOUNTER : discharge_date
-    FACT_ENCOUNTER ||--o{ BRIDGE_ENCOUNTER_DIAGNOSIS : diagnoses
-    FACT_ENCOUNTER ||--o{ BRIDGE_ENCOUNTER_PROCEDURE : procedures
-    DIM_DATE ||--o{ BRIDGE_ENCOUNTER_DIAGNOSIS : diagnosed_date
-    DIM_DATE ||--o{ BRIDGE_ENCOUNTER_PROCEDURE : performed_date
-    FACT_ENCOUNTER o|--o{ FACT_BILLING_LINE : billing
-    DIM_SPECIALTY ||--o{ FACT_BILLING_LINE : encounter_specialty
-    DIM_DATE ||--o{ FACT_BILLING_LINE : billed_date
-    DIM_PROVIDER ||--o{ PROVIDER_DEPARTMENT_HISTORY : assignments
-    DIM_DEPARTMENT ||--o{ PROVIDER_DEPARTMENT_HISTORY : department
+    DIM_SPECIALTY ||--o{ DIM_PROVIDER : "classifies"
+    DIM_DEPARTMENT ||--o{ DIM_PROVIDER : "current department"
+
+    DIM_PATIENT ||--o{ FACT_ENCOUNTER : "patient"
+    DIM_PROVIDER ||--o{ FACT_ENCOUNTER : "attending provider"
+    DIM_DEPARTMENT ||--o{ FACT_ENCOUNTER : "encounter department"
+    DIM_SPECIALTY ||--o{ FACT_ENCOUNTER : "encounter specialty"
+    DIM_VISIT_TYPE ||--o{ FACT_ENCOUNTER : "visit classification"
+
+    DIM_DATE ||--o{ FACT_ENCOUNTER : "admission date"
+    DIM_DATE ||--o{ FACT_ENCOUNTER : "discharge date"
+
+    FACT_ENCOUNTER ||--o{ BRIDGE_ENCOUNTER_DIAGNOSIS : "has diagnoses"
+    FACT_ENCOUNTER ||--o{ BRIDGE_ENCOUNTER_PROCEDURE : "has procedures"
+    DIM_PROVIDER ||--o{ BRIDGE_ENCOUNTER_PROCEDURE : "performed by"
+    DIM_DATE ||--o{ BRIDGE_ENCOUNTER_DIAGNOSIS : "diagnosed date"
+    DIM_DATE ||--o{ BRIDGE_ENCOUNTER_PROCEDURE : "performed date"
+
+    FACT_ENCOUNTER o|--o{ FACT_BILLING_LINE : "linked billing lines"
+    DIM_SPECIALTY ||--o{ FACT_BILLING_LINE : "billing specialty"
+    DIM_DATE ||--o{ FACT_BILLING_LINE : "billed date"
+
+    DIM_PROVIDER ||--o{ PROVIDER_DEPARTMENT_HISTORY : "observed assignments"
+    DIM_DEPARTMENT ||--o{ PROVIDER_DEPARTMENT_HISTORY : "department assignments"
+
+    DIM_PATIENT {
+        BIGINT patient_sk PK
+        INTEGER source_patient_id UK
+        BOOLEAN is_unknown
+    }
+
+    DIM_SPECIALTY {
+        BIGINT specialty_sk PK
+        INTEGER source_specialty_id UK
+        TEXT specialty_name
+        BOOLEAN is_unknown
+    }
+
+    DIM_DEPARTMENT {
+        BIGINT department_sk PK
+        INTEGER source_department_id UK
+        TEXT department_name
+        INTEGER hospital_id
+        TEXT hospital_name
+        BOOLEAN is_unknown
+    }
+
+    DIM_PROVIDER {
+        BIGINT provider_sk PK
+        INTEGER source_provider_id UK
+        BIGINT specialty_sk FK
+        BIGINT current_department_sk FK
+        TEXT full_name
+        TEXT npi
+        BOOLEAN active
+        BOOLEAN is_unknown
+    }
+
+    DIM_VISIT_TYPE {
+        BIGINT visit_type_sk PK
+        TEXT normalized_visit_type UK
+        TEXT source_visit_type
+        BOOLEAN is_unknown
+    }
+
+    DIM_DATE {
+        INTEGER date_sk PK
+        DATE date_value UK
+        SMALLINT calendar_year
+        SMALLINT calendar_quarter
+        SMALLINT calendar_month
+        DATE month_start
+        BOOLEAN is_unknown
+    }
+
+    FACT_ENCOUNTER {
+        BIGINT encounter_sk PK
+        INTEGER source_encounter_id UK
+        BIGINT patient_sk FK
+        BIGINT provider_sk FK
+        BIGINT department_sk FK
+        BIGINT specialty_sk FK
+        BIGINT visit_type_sk FK
+        INTEGER admission_date_sk FK
+        INTEGER discharge_date_sk FK
+        DATE admission_date
+        DATE discharge_date
+        BOOLEAN has_missing_discharge_date
+        BOOLEAN has_reversed_dates
+    }
+
+    FACT_BILLING_LINE {
+        BIGINT billing_line_sk PK
+        INTEGER source_billing_id UK
+        BIGINT encounter_sk FK
+        BIGINT specialty_sk FK
+        INTEGER billed_date_sk FK
+        NUMERIC charge_amount
+        NUMERIC paid_amount
+        TEXT payer_type
+        TEXT payment_status
+        BOOLEAN is_orphan_encounter
+    }
+
+    BRIDGE_ENCOUNTER_DIAGNOSIS {
+        BIGINT diagnosis_bridge_sk PK
+        INTEGER source_diagnosis_id UK
+        BIGINT encounter_sk FK
+        INTEGER diagnosed_date_sk FK
+        TEXT diagnosis_code
+        TEXT diagnosis_description
+        BOOLEAN is_primary
+    }
+
+    BRIDGE_ENCOUNTER_PROCEDURE {
+        BIGINT procedure_bridge_sk PK
+        INTEGER source_procedure_id UK
+        BIGINT encounter_sk FK
+        BIGINT provider_sk FK
+        INTEGER performed_date_sk FK
+        TEXT procedure_code
+        TEXT procedure_description
+    }
+
+    PROVIDER_DEPARTMENT_HISTORY {
+        BIGINT provider_department_history_sk PK
+        BIGINT provider_sk FK
+        BIGINT department_sk FK
+        DATE effective_from
+        DATE effective_to
+        TIMESTAMPTZ observed_at
+        TEXT evidence_basis
+    }
 ```
 
-## Table grains
+## Relationship and modelling notes
 
-| Table | Grain |
-|---|---|
-| FACT_ENCOUNTER | One row per source encounter |
-| FACT_BILLING_LINE | One row per source billing record |
-| BRIDGE_ENCOUNTER_DIAGNOSIS | One row per source diagnosis record |
-| BRIDGE_ENCOUNTER_PROCEDURE | One row per source procedure record |
-| DIM_PATIENT | One row per source patient |
-| DIM_PROVIDER | One row per source provider |
-| DIM_SPECIALTY | Source specialties plus an unknown member |
-| DIM_DEPARTMENT | Source departments plus an unknown member |
-| DIM_VISIT_TYPE | One row per normalized visit type |
-| DIM_DATE | One row per calendar date plus an unknown member |
-| PROVIDER_DEPARTMENT_HISTORY | One row per observed provider-department assignment |
-
-## Implementation notes
-
-- FACT_ENCOUNTER contains exactly one row per source encounter.
-- FACT_BILLING_LINE preserves every source billing record, including orphan records.
-- Orphan billing records retain their original source encounter identifier, have a NULL linked encounter key, and use the unknown specialty member.
-- Encounter specialty comes from encounters.specialty_id. Provider specialty remains separate.
-- Encounter department comes from encounters.department_id when available. Provider current department is not substituted as historical evidence.
-- Diagnosis and procedure bridges remain separate to prevent join fanout.
-- Billing charges and recorded paid amounts are reported separately.
-- Charge amounts must not be described as realized revenue or paid amounts as cash collected without accounting definitions.
-
-## Provider department history
-
-The history table references provider and department dimensions.
-
-Its effective_from and effective_to columns are date attributes, not foreign keys to DIM_DATE.
-
-The initial source snapshot records the department observed during the reporting-layer load. Its actual historical effective date is unknown.
-
-The source does not provide sufficient historical assignment evidence to reconstruct past department changes. Subsequent changes must be captured prospectively, without inventing earlier effective dates.
+- `fact_encounter` is the central encounter-grain fact table.
+- `fact_billing_line` retains every source billing record. Its nullable `encounter_sk` allows orphan billing records to remain available for reconciliation.
+- Diagnosis and procedure bridges preserve their independent source-record grains. They must be aggregated independently when reporting to avoid fanout.
+- `dim_date` is a role-playing dimension used for admission, discharge, billing, diagnosis and procedure dates.
+- `dim_provider.current_department_sk` represents the current department assignment in the provider dimension.
+- `provider_department_history` records observed department assignments, with evidence and observation timestamps. It does not invent historical transfer dates.
+- Unknown dimension members support unresolved source references. Date key `0` represents an unknown or missing date.
+- Source identifiers retained as descriptive columns are not necessarily foreign keys. The enforced relationships are those declared in the physical schema.
 
 ## Reporting safeguards
 
@@ -72,3 +162,5 @@ The source does not provide sufficient historical assignment evidence to reconst
 5. Prevent billing, diagnosis and procedure fanout.
 6. Treat diagnosis/procedure combinations as co-occurrence, not causation.
 7. Report billed charges separately from recorded paid amounts.
+8. Keep payment status descriptive until its accounting meaning is confirmed.
+9. Do not describe recorded paid amounts as cash collected or billed charges as realized revenue.

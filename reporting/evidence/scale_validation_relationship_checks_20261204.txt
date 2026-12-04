@@ -1,0 +1,5 @@
+ new_encounters_missing_patient | new_diagnoses_missing_encounter | new_procedures_missing_encounter | new_billing_missing_encounter 
+--------------------------------+---------------------------------+----------------------------------+-------------------------------
+                              0 |                               0 |                                0 |                             0
+(1 row)
+

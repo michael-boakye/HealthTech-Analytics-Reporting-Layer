@@ -16,7 +16,7 @@ The reporting workload contains structured clinical and financial records, inclu
 - Billing lines, charges, payments and encounter references.
 - Provider department assignments and their observed effective periods.
 
-The four required analytical questions involve monthly specialty workload, diagnosis/procedure combinations, 30-day readmissions, and revenue by specialty and month.
+The four required analytical questions involve monthly specialty workload, diagnosis/procedure combinations, 30-day readmissions, and billed charges and recorded paid amounts by specialty and month.
 
 These workloads require joins, grouping, date-based analysis, relationship integrity and reconciliation to source records.
 
@@ -33,7 +33,7 @@ PostgreSQL is a strong fit for this workload because it provides:
 
 The implemented reporting model uses separate encounter and billing facts, dimensions, diagnosis and procedure bridges, and a provider department history table. This structure supports the required analytical grain and avoids joining unrelated fact tables in ways that could multiply measures.
 
-The scale validation also demonstrates that PostgreSQL can load and query the expanded dataset under the project's constrained test environment. The benchmark results show that performance varies by question: Q2 and Q4 improved in the reporting layer, while Q1 and Q3 were slower than their source-query comparisons. The reporting model should therefore be retained with workload-specific tuning rather than described as universally faster.
+The scale validation demonstrates that PostgreSQL could hold the expanded dataset and execute the tested reporting workloads under the project's constrained test environment. This is evidence about the tested workload, not a guarantee of production scalability. The benchmark results show that performance varies by question: Q2 and Q4 improved in the reporting layer, while Q1 and Q3 were slower than their source-query comparisons. The reporting model should therefore be retained with workload-specific tuning rather than described as universally faster.
 
 ## 4. Where NoSQL could be useful
 
@@ -58,7 +58,7 @@ It would not remove the need for reliable relational reporting and reconciliatio
 
 Retain PostgreSQL as the core reporting platform.
 
-For this project, adopting NoSQL would add another data platform without solving a demonstrated requirement that PostgreSQL cannot already address. The current workload is relational, requires traceable joins and financial reconciliation, and is already supported by the existing PostgreSQL environment.
+For the current requirements and evaluated workload, adopting NoSQL would add another data platform without solving a demonstrated requirement that PostgreSQL cannot already address. The current workload is relational, requires traceable joins and financial reconciliation, and is already supported by the existing PostgreSQL environment.
 
 Reconsider NoSQL only when a concrete semi-structured workload or other requirement justifies its additional operational and integration cost.
 

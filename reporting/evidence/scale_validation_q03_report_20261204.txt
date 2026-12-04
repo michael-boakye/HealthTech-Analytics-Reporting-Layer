@@ -1,0 +1,56 @@
+Timing is on.
+Pager usage is off.
+Q3 - PREPARE REPORTING-LAYER WORKING TABLES
+DROP TABLE
+Time: 0.432 ms
+DROP TABLE
+Time: 0.260 ms
+DROP TABLE
+Time: 0.160 ms
+SELECT 104581
+Time: 248.404 ms
+SELECT 106355
+Time: 498.875 ms
+CREATE INDEX
+Time: 57.161 ms
+ANALYZE
+Time: 80.122 ms
+ANALYZE
+Time: 42.537 ms
+Q3 - CLASSIFY INDEX ENCOUNTERS
+SELECT 104581
+Time: 349.078 ms
+ANALYZE
+Time: 69.529 ms
+Q3 - READMISSION RATE BY INDEX SPECIALTY
+      index_specialty       | eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+----------------------------+---------------------------+-----------------------------+--------------------------
+ Oncology                   |                     13894 |                        2943 |                    21.18
+ General Surgery            |                      5716 |                         387 |                     6.77
+ Orthopaedics               |                      7909 |                         495 |                     6.26
+ Cardiology                 |                      6720 |                         419 |                     6.24
+ Pulmonology                |                      8844 |                         538 |                     6.08
+ Psychiatry                 |                      8036 |                         483 |                     6.01
+ General Medicine           |                     12286 |                         721 |                     5.87
+ Neurology                  |                      6571 |                         381 |                     5.80
+ Nephrology                 |                      8903 |                         512 |                     5.75
+ Emergency Medicine         |                      8621 |                         488 |                     5.66
+ Obstetrics and Gynaecology |                      7173 |                         386 |                     5.38
+ Paediatrics                |                      9908 |                         506 |                     5.11
+(12 rows)
+
+Time: 40.413 ms
+Q3 - OVERALL READMISSION RATE
+ eligible_index_encounters | readmitted_index_encounters | readmission_rate_percent 
+---------------------------+-----------------------------+--------------------------
+                    104581 |                        8259 |                     7.90
+(1 row)
+
+Time: 10.381 ms
+Q3 - ELIGIBILITY AND CLASSIFICATION COUNTS
+ total_inpatient_encounters | eligible_index_encounters | readmitted_index_encounters | excluded_inpatient_encounters 
+----------------------------+---------------------------+-----------------------------+-------------------------------
+                     106355 |                    104581 |                        8259 |                          1774
+(1 row)
+
+Time: 367.278 ms

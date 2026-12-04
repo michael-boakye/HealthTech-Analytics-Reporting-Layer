@@ -8,10 +8,12 @@ SELECT
     s.specialty_name,
     e.visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT e.patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.patient_id) AS distinct_patient_count
 FROM clinical.encounters AS e
 JOIN clinical.specialties AS s
     ON s.specialty_id = e.specialty_id
+LEFT JOIN clinical.patients AS p
+    ON p.patient_id = e.patient_id
 GROUP BY
     DATE_TRUNC('month', e.admission_date)::date,
     s.specialty_name,
@@ -28,7 +30,7 @@ SELECT
     s.specialty_name,
     v.source_visit_type AS visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT f.source_patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.source_patient_id) FILTER (WHERE p.is_unknown = FALSE) AS distinct_patient_count
 FROM reporting.fact_encounter AS f
 JOIN reporting.dim_date AS d
     ON d.date_sk = f.admission_date_sk
@@ -36,6 +38,8 @@ JOIN reporting.dim_specialty AS s
     ON s.specialty_sk = f.specialty_sk
 JOIN reporting.dim_visit_type AS v
     ON v.visit_type_sk = f.visit_type_sk
+JOIN reporting.dim_patient AS p
+    ON p.patient_sk = f.patient_sk
 WHERE d.is_unknown = FALSE
   AND s.is_unknown = FALSE
   AND v.is_unknown = FALSE
@@ -55,10 +59,12 @@ SELECT
     s.specialty_name,
     e.visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT e.patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.patient_id) AS distinct_patient_count
 FROM clinical.encounters AS e
 JOIN clinical.specialties AS s
     ON s.specialty_id = e.specialty_id
+LEFT JOIN clinical.patients AS p
+    ON p.patient_id = e.patient_id
 GROUP BY
     DATE_TRUNC('month', e.admission_date)::date,
     s.specialty_name,
@@ -75,7 +81,7 @@ SELECT
     s.specialty_name,
     v.source_visit_type AS visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT f.source_patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.source_patient_id) FILTER (WHERE p.is_unknown = FALSE) AS distinct_patient_count
 FROM reporting.fact_encounter AS f
 JOIN reporting.dim_date AS d
     ON d.date_sk = f.admission_date_sk
@@ -83,6 +89,8 @@ JOIN reporting.dim_specialty AS s
     ON s.specialty_sk = f.specialty_sk
 JOIN reporting.dim_visit_type AS v
     ON v.visit_type_sk = f.visit_type_sk
+JOIN reporting.dim_patient AS p
+    ON p.patient_sk = f.patient_sk
 WHERE d.is_unknown = FALSE
   AND s.is_unknown = FALSE
   AND v.is_unknown = FALSE
@@ -102,10 +110,12 @@ SELECT
     s.specialty_name,
     e.visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT e.patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.patient_id) AS distinct_patient_count
 FROM clinical.encounters AS e
 JOIN clinical.specialties AS s
     ON s.specialty_id = e.specialty_id
+LEFT JOIN clinical.patients AS p
+    ON p.patient_id = e.patient_id
 GROUP BY
     DATE_TRUNC('month', e.admission_date)::date,
     s.specialty_name,
@@ -122,7 +132,7 @@ SELECT
     s.specialty_name,
     v.source_visit_type AS visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT f.source_patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.source_patient_id) FILTER (WHERE p.is_unknown = FALSE) AS distinct_patient_count
 FROM reporting.fact_encounter AS f
 JOIN reporting.dim_date AS d
     ON d.date_sk = f.admission_date_sk
@@ -130,6 +140,8 @@ JOIN reporting.dim_specialty AS s
     ON s.specialty_sk = f.specialty_sk
 JOIN reporting.dim_visit_type AS v
     ON v.visit_type_sk = f.visit_type_sk
+JOIN reporting.dim_patient AS p
+    ON p.patient_sk = f.patient_sk
 WHERE d.is_unknown = FALSE
   AND s.is_unknown = FALSE
   AND v.is_unknown = FALSE
@@ -149,10 +161,12 @@ SELECT
     s.specialty_name,
     e.visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT e.patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.patient_id) AS distinct_patient_count
 FROM clinical.encounters AS e
 JOIN clinical.specialties AS s
     ON s.specialty_id = e.specialty_id
+LEFT JOIN clinical.patients AS p
+    ON p.patient_id = e.patient_id
 GROUP BY
     DATE_TRUNC('month', e.admission_date)::date,
     s.specialty_name,
@@ -169,7 +183,7 @@ SELECT
     s.specialty_name,
     v.source_visit_type AS visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT f.source_patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.source_patient_id) FILTER (WHERE p.is_unknown = FALSE) AS distinct_patient_count
 FROM reporting.fact_encounter AS f
 JOIN reporting.dim_date AS d
     ON d.date_sk = f.admission_date_sk
@@ -177,6 +191,8 @@ JOIN reporting.dim_specialty AS s
     ON s.specialty_sk = f.specialty_sk
 JOIN reporting.dim_visit_type AS v
     ON v.visit_type_sk = f.visit_type_sk
+JOIN reporting.dim_patient AS p
+    ON p.patient_sk = f.patient_sk
 WHERE d.is_unknown = FALSE
   AND s.is_unknown = FALSE
   AND v.is_unknown = FALSE
@@ -196,10 +212,12 @@ SELECT
     s.specialty_name,
     e.visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT e.patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.patient_id) AS distinct_patient_count
 FROM clinical.encounters AS e
 JOIN clinical.specialties AS s
     ON s.specialty_id = e.specialty_id
+LEFT JOIN clinical.patients AS p
+    ON p.patient_id = e.patient_id
 GROUP BY
     DATE_TRUNC('month', e.admission_date)::date,
     s.specialty_name,
@@ -216,7 +234,7 @@ SELECT
     s.specialty_name,
     v.source_visit_type AS visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT f.source_patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.source_patient_id) FILTER (WHERE p.is_unknown = FALSE) AS distinct_patient_count
 FROM reporting.fact_encounter AS f
 JOIN reporting.dim_date AS d
     ON d.date_sk = f.admission_date_sk
@@ -224,6 +242,8 @@ JOIN reporting.dim_specialty AS s
     ON s.specialty_sk = f.specialty_sk
 JOIN reporting.dim_visit_type AS v
     ON v.visit_type_sk = f.visit_type_sk
+JOIN reporting.dim_patient AS p
+    ON p.patient_sk = f.patient_sk
 WHERE d.is_unknown = FALSE
   AND s.is_unknown = FALSE
   AND v.is_unknown = FALSE
@@ -243,10 +263,12 @@ SELECT
     s.specialty_name,
     e.visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT e.patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.patient_id) AS distinct_patient_count
 FROM clinical.encounters AS e
 JOIN clinical.specialties AS s
     ON s.specialty_id = e.specialty_id
+LEFT JOIN clinical.patients AS p
+    ON p.patient_id = e.patient_id
 GROUP BY
     DATE_TRUNC('month', e.admission_date)::date,
     s.specialty_name,
@@ -263,7 +285,7 @@ SELECT
     s.specialty_name,
     v.source_visit_type AS visit_type,
     COUNT(*) AS encounter_count,
-    COUNT(DISTINCT f.source_patient_id) AS distinct_patient_count
+    COUNT(DISTINCT p.source_patient_id) FILTER (WHERE p.is_unknown = FALSE) AS distinct_patient_count
 FROM reporting.fact_encounter AS f
 JOIN reporting.dim_date AS d
     ON d.date_sk = f.admission_date_sk
@@ -271,6 +293,8 @@ JOIN reporting.dim_specialty AS s
     ON s.specialty_sk = f.specialty_sk
 JOIN reporting.dim_visit_type AS v
     ON v.visit_type_sk = f.visit_type_sk
+JOIN reporting.dim_patient AS p
+    ON p.patient_sk = f.patient_sk
 WHERE d.is_unknown = FALSE
   AND s.is_unknown = FALSE
   AND v.is_unknown = FALSE

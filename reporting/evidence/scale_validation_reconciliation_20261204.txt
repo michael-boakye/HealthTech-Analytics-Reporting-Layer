@@ -1,0 +1,32 @@
+DE04 SCALE-3 SOURCE AND REPORTING RECONCILIATION
+
+SOURCE DATABASE COUNTS
+ table_name  | row_count 
+-------------+-----------
+ billing     |    492369
+ departments |        33
+ diagnoses   |    921999
+ encounters  |    500001
+ patients    |    145951
+ procedures  |    455593
+ providers   |       954
+ specialties |        12
+(8 rows)
+
+
+REPORTING DATABASE COUNTS
+         table_name          | row_count 
+-----------------------------+-----------
+ bridge_encounter_diagnosis  |    921999
+ bridge_encounter_procedure  |    455593
+ dim_date                    |      4746
+ dim_department              |        34
+ dim_patient                 |    145952
+ dim_provider                |       955
+ dim_specialty               |        13
+ dim_visit_type              |         4
+ fact_billing_line           |    492369
+ fact_encounter              |    500001
+ provider_department_history |       954
+(11 rows)
+

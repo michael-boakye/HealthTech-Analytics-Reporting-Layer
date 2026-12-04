@@ -1,4 +1,4 @@
-﻿**********************
+**********************
 Windows PowerShell transcript start
 Start time: 20261202173544
 Username: AzureAD\MichaelBoakye
