@@ -36,3 +36,5 @@ Thumbs.db
 
 # Supplementary, non-rubric video guides
 bundle/
+# M04 source resources - keep local, do not commit
+M04_Resources/
